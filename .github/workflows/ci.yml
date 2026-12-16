@@ -28,3 +28,30 @@ jobs:
           ruff format --check .
       - name: Tests
         run: pytest -q
+
+  package:
+    # The web runs from the installed package, not the checkout: make sure what gets built
+    # carries the timetable and the icons, and that the app starts from it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Construir el paquete
+        run: pip wheel --no-deps -w dist .
+      - name: Instalarlo en un entorno limpio y arrancar la web
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/clean/bin/e1vse2 --version
+          /tmp/clean/bin/python - <<'PY'
+          from e1vse2.web import BUNDLED_TIMETABLE, STATIC, STATIC_TYPES, load_timetable
+          from e1vse2.clock import spain_now
+          assert BUNDLED_TIMETABLE.exists(), BUNDLED_TIMETABLE
+          assert all((STATIC / name).exists() for name in STATIC_TYPES)
+          now = spain_now()
+          load_timetable(now).upcoming(now)
+          print("Paquete completo")
+          PY
