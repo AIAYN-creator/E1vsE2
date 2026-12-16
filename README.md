@@ -2,7 +2,7 @@
 
 **¿Empalme 1 o Empalme 2?** Te dice a qué andén ir en Empalme para subir hacia Campus (Burjassot) en Metrovalencia.
 
-> 🚧 **En pruebas.** La CLI ya funciona, pero la regla aún no se ha probado en el andén. Ver el [Plan](#plan).
+> 🚧 **En pruebas.** La CLI ya funciona, pero aún no se ha probado en el andén. Ver el [Plan](#plan).
 
 ## El problema
 
@@ -14,25 +14,32 @@ La web de Metrovalencia tiene el mismo punto ciego: el panel de "próximos trene
 
 ## Cómo lo resuelve
 
-Todos los tranvías que suben, salgan de E1 o de E2, pasan justo después por **La Granja**, y su panel sí los muestra todos juntos. Así que:
+Compara **cuándo sale de Empalme** el próximo tranvía de cada andén, cada uno con su mejor fuente:
 
-1. Se consulta el panel de próximos trenes de **La Granja**.
-2. Se quedan solo los tranvías que **suben** (se descartan los que van hacia Empalme o Dr. Lluch).
-3. Se descartan los que llegan a La Granja en 3 minutos o menos: esos ya han salido de Empalme o no te da tiempo a cogerlos. El margen cubre el trayecto hasta La Granja, que en la práctica dura más de lo que dice el panel aunque el semáforo esté en verde, y el rato de bajar del metro y llegar al andén.
-4. El primero que queda decide: si va a **Lloma Llarga → Empalme 2**; si no, **→ Empalme 1**.
-5. Ante la duda, no apuesta: si el próximo va a un destino que no conoce, o salen dos a la vez de andenes distintos, lo dice.
+| Andén | Fuente | Por qué es fiable |
+|---|---|---|
+| **Empalme 1** | El panel de "próximos trenes" de Empalme, en tiempo real | Es justo lo que muestra: Empalme 1 y nada más |
+| **Empalme 2** | El [horario oficial](https://www.metrovalencia.es/google_transit_feed/google_transit.zip) (GTFS) de la lanzadera de Lloma Llarga | La lanzadera **empieza** su recorrido en Empalme, así que no arrastra retrasos y sale a su hora. Muchas veces se la ve esperando su turno |
+
+El primero al que todavía te da tiempo a llegar decide:
 
 ```
-→ EMPALME 2
+E1: Fira València, sale a las 20:22   (panel en vivo)
+E2: Lloma Llarga, sale a las 20:28    (horario)
+→ EMPALME 1
 ```
 
-No hace falta calcular tiempos. Los tranvías no se adelantan entre sí, así que **el orden en La Granja es el orden en que salen de Empalme**. El semáforo de antes de La Granja retrasa a todos por igual y no cambia ese orden.
-
-No sirve la parada anterior a Empalme: la lanzadera de Lloma Llarga empieza en Empalme y a menudo espera allí.
+Ante la duda, no apuesta. Dice "no lo sé" si el próximo tranvía es uno cuyo andén nadie ha confirmado, y "cualquiera te vale" si salen de los dos andenes con menos de un minuto de diferencia.
 
 Solo importa a la ida. A la vuelta, los dos andenes llevan al mismo transbordo con las líneas 1, 2 y 7.
 
 Si algún día FGV pone un luminoso en Empalme 2 y lo publica en su web, se leerá de ahí directamente. La herramienta seguirá siendo útil, porque desde Empalme 1 no se ve el luminoso de Empalme 2.
+
+### Lo que sabemos del horario
+
+En un día laborable, la lanzadera sale de Empalme a **:08, :28 y :48**, de 06:22 a 22:33. Los fines de semana, cada 30 minutos. El horario se descarga una vez por semana y se guarda en la caché del usuario (unos 12 KB).
+
+En el GTFS, Empalme es una sola parada: no separa los dos andenes. La lanzadera se reconoce porque sus viajes empiezan en Empalme y acaban en Lloma Llarga. El GTFS no sirve para Empalme 1: los tranvías a Fira València, por ejemplo, no aparecen en él. Por eso Empalme 1 sale del panel en vivo.
 
 ## Uso
 
@@ -52,13 +59,15 @@ e1vse2 --json
 ```
 
 ```json
-{"outcome": "platform", "platform": 2, "message": "EMPALME 2", "source": "La Granja", "margin_minutes": 3,
- "tram": {"line": "4", "destination": "Ll. Llarga - Terramelar", "wait": "6 min", "minutes_to_la_granja": 6}}
+{"outcome": "platform", "platform": 1, "message": "EMPALME 1", "walk_minutes": 1,
+ "first": {"destination": "Fira Val\u00e8ncia", "leaves": "20:22", "minutes": 4.0, "source": "panel"},
+ "empalme_1": {"destination": "Fira Val\u00e8ncia", "leaves": "20:22", "minutes": 4.0, "source": "panel"},
+ "empalme_2": {"destination": "Ll. Llarga - Terramelar", "leaves": "20:28", "minutes": 9.6, "source": "timetable"}}
 ```
 
-Si el margen de 3 minutos no te cuadra, prueba otro con `--margen`, por ejemplo `e1vse2 --margen 4`.
+Los tranvías que salen antes de que te dé tiempo a llegar al andén no cuentan. Por defecto se supone 1 minuto; cámbialo con `--andando`, por ejemplo `e1vse2 --andando 2`.
 
-`outcome` puede ser `platform` (hay andén), `tie` (salen a la vez de los dos), `unknown_destination`, `no_trams` o `error`. El código de salida es 0 con andén, 1 sin respuesta clara y 3 si no se pudo leer el panel.
+`outcome` puede ser `platform` (hay andén), `tie` (salen casi a la vez de los dos), `unknown_platform`, `no_trams` o `error`. El código de salida es 0 con andén, 1 sin respuesta clara y 3 si falta el panel de Empalme o el horario.
 
 La idea es que tenga tres caras sobre el mismo motor:
 
@@ -73,15 +82,18 @@ La idea es que tenga tres caras sobre el mismo motor:
 **0. Decisiones previas**
 
 - [ ] Confirmar en el andén que los tranvías a **Vicent Andrés Estellés** salen de Empalme 1. Por ahora la regla lo supone porque aparecen en el panel de Empalme, que nunca muestra los de Empalme 2.
+- [ ] Mirar de qué andén salen los tranvías **Beterò → Lloma Llarga** que pasan por Empalme sin empezar allí (a las 05:50 y a las 07:09 en días laborables). Hasta saberlo, la app dice "no lo sé" cuando son los siguientes.
 - [x] El motor se escribe en Python.
 - [ ] Decidir dónde se aloja la web. El navegador probablemente no pueda llamar directamente a Metrovalencia (CORS), así que la web irá con un pequeño servidor en Python que use este mismo motor.
 
 **1. Que funcione**
 
-- [x] Leer el panel de La Granja y quedarse con los tranvías que suben.
-- [x] Aplicar la regla y decir `EMPALME 1` o `EMPALME 2` en la CLI (`--json` incluido).
-- [x] Ante la duda, decirlo: destino desconocido o dos tranvías a la vez desde andenes distintos.
+- [x] Empalme 1 desde el panel en vivo de Empalme; Empalme 2 desde el horario oficial de la lanzadera.
+- [x] Decir `EMPALME 1` o `EMPALME 2` en la CLI (`--json` incluido).
+- [x] Ante la duda, decirlo: andén sin confirmar o dos tranvías casi a la vez desde andenes distintos.
 - [x] Tests con respuestas reales del panel guardadas, sin tocar la red.
+- [ ] Comprobar que la lanzadera cumple el horario. `tools/measure.py` graba los paneles de Empalme y La Granja: la lanzadera se ve pasar por La Granja y se puede comparar con su hora de salida.
+- [ ] Si la lanzadera se retrasa a menudo, avisar usando la lanzadera de vuelta, que sale en los paneles con destino "Empalme".
 - [ ] Una semana de prueba en el andén, apuntando cada fallo. Grabar tomas para el vídeo durante esa semana.
 
 **2. La web**
