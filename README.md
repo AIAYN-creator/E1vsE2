@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="src/e1vse2/static/icon-512.png" width="112" alt="Logo de E1vsE2: un tranvía de frente, blanco sobre negro">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/e1vse2/static/icon-512.png">
+    <img src="src/e1vse2/static/icon-512-light.png" width="112" alt="Logo de E1vsE2: un tranvía de frente">
+  </picture>
 </p>
 
 <h1 align="center">¿Empalme 1 o Empalme 2?</h1>
@@ -184,7 +187,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-El logo, los favicons y la imagen para compartir están en `src/e1vse2/static/`. Se regeneran con `python tools/make_icons.py --font <fuente muy gruesa>`, que necesita Pillow; la web no.
+El logo (en negro y en blanco), los favicons y la imagen para compartir están en `src/e1vse2/static/`. Se regeneran con `python tools/make_icons.py --font <fuente muy gruesa>`, que necesita Pillow; la web no.
 
 Para colaborar, mira [CONTRIBUTING.md](CONTRIBUTING.md). Para avisar de un problema de seguridad, [SECURITY.md](SECURITY.md).
 
