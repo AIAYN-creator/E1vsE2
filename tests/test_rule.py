@@ -79,6 +79,20 @@ def test_a_tram_passing_through_to_lloma_llarga_is_not_a_guess():
     assert verdict.first.source == "timetable"
 
 
+def test_the_shuttle_on_its_way_back_shows_on_the_panel_and_is_empalme_2():
+    # Recorded 16/12: the 20:28 shuttle showed on the Empalme panel at 20:12 as "14 min".
+    verdict = decide(
+        [tram("Ll. Llarga - Terramelar", 8), tram("Fira València", 12)], [shuttle(10)], NOW
+    )
+    assert verdict.outcome is Outcome.PLATFORM
+    assert verdict.platform == 2
+
+
+def test_a_lloma_llarga_tram_on_the_panel_that_is_not_the_shuttle_is_not_a_guess():
+    verdict = decide([tram("Ll. Llarga - Terramelar", 4), tram("Fira València", 9)], [], NOW)
+    assert verdict.outcome is Outcome.UNKNOWN_PLATFORM
+
+
 def test_an_unknown_destination_on_the_panel_is_not_a_guess():
     verdict = decide([tram("Nova Parada", 3)], [shuttle(8)], NOW)
     assert verdict.outcome is Outcome.UNKNOWN_PLATFORM

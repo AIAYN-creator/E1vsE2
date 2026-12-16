@@ -2,7 +2,9 @@
 
 Both platforms are compared on the same clock, departures from Empalme, each from its best source:
 
-- Empalme 1: the live "next trains" panel of Empalme, which lists Empalme 1 and nothing else.
+- Empalme 1: the live "next trains" panel of Empalme. It lists the shuttle too, but only while
+  it is on its way back from Lloma Llarga (from about 14 to 8 minutes before it leaves): once it
+  is standing at Empalme 2 waiting for its slot, it drops off the panel.
 - Empalme 2: the timetable of the Lloma Llarga shuttle, which starts its run there and so leaves
   on time.
 
@@ -45,6 +47,10 @@ def name_key(name: str) -> str:
 
 EMPALME_1 = {name_key(n) for n in ("Mas del Rosari", "Fira València", "Vicent Andrés Estellés")}
 HEADING_DOWN = {name_key(n) for n in ("Dr. Lluch", "Empalme")}
+LLOMA_LLARGA = name_key("Ll. Llarga - Terramelar")
+
+SHUTTLE_MATCH = timedelta(minutes=3)
+"""A Lloma Llarga tram on the Empalme panel this close to a scheduled shuttle is that shuttle."""
 
 
 class Outcome(Enum):
@@ -80,13 +86,20 @@ class Verdict:
 def candidates(
     empalme: Iterable[Arrival], lloma_llarga: Iterable[Departure], now: datetime
 ) -> list[Candidate]:
+    lloma_llarga = list(lloma_llarga)
+    shuttles = [d.at for d in lloma_llarga if d.starts_here]
     found = []
     for tram in empalme:
         key = name_key(tram.destination)
         if tram.line != LINE or key in HEADING_DOWN or tram.minutes is None:
             continue
-        platform = 1 if key in EMPALME_1 else None
         leaves = now + timedelta(minutes=tram.minutes)
+        if key in EMPALME_1:
+            platform = 1
+        elif key == LLOMA_LLARGA and any(abs(leaves - s) <= SHUTTLE_MATCH for s in shuttles):
+            platform = 2
+        else:
+            platform = None
         found.append(Candidate(leaves, platform, tram.destination, "panel"))
     for departure in lloma_llarga:
         platform = 2 if departure.starts_here else None
