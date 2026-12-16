@@ -1,6 +1,6 @@
 # Cómo funciona
 
-[← Volver al README](../../README.md) · **Castellano** · [Valencià](../va/how-it-works.md) · [English](../en/how-it-works.md)
+[← Volver al README](https://github.com/AIAYN-creator/E1vsE2) · **Castellano** · [Valencià](../va/how-it-works.md) · [English](../en/how-it-works.md)
 
 - [El problema](#el-problema)
 - [La regla](#la-regla)

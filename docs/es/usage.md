@@ -1,6 +1,6 @@
 # Uso
 
-[← Volver al README](../../README.md) · **Castellano** · [Valencià](../va/usage.md) · [English](../en/usage.md)
+[← Volver al README](https://github.com/AIAYN-creator/E1vsE2) · **Castellano** · [Valencià](../va/usage.md) · [English](../en/usage.md)
 
 - [La web](#la-web)
 - [La línea de comandos](#la-línea-de-comandos)
