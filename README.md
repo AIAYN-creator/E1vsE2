@@ -2,7 +2,7 @@
   <img src="src/e1vse2/static/icon-512.png" width="112" alt="Logo de E1vsE2: un tranvía de frente, blanco sobre negro">
 </p>
 
-<h1 align="center">E1vsE2</h1>
+  <h1 align="center">¿Empalme 1 o Empalme 2?</h1>
 
 <p align="center">
   <strong>¿Empalme 1 o Empalme 2?</strong> Te dice a qué andén ir en Empalme para subir hacia Campus (Burjassot) en Metrovalencia.
