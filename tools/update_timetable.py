@@ -28,6 +28,12 @@ def main() -> int:
     if not departures:
         print("El GTFS no trae ninguna salida hacia Lloma Llarga: no lo guardo.", file=sys.stderr)
         return 1
+    if TARGET.exists():
+        saved = json.loads(TARGET.read_text(encoding="utf-8"))
+        saved.pop("fetched", None)
+        if saved == data:
+            print("Sin cambios: el horario guardado ya es el del GTFS.")
+            return 0
     data["fetched"] = spain_now().isoformat(timespec="seconds")
     TARGET.parent.mkdir(exist_ok=True)
     TARGET.write_text(
