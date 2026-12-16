@@ -2,7 +2,7 @@
 
 **¿Empalme 1 o Empalme 2?** Te dice a qué andén ir en Empalme para subir hacia Campus (Burjassot) en Metrovalencia.
 
-> 🚧 **En desarrollo.** El repositorio tiene la estructura, pero el motor todavía no consulta los tranvías. Ver [Estado](#estado).
+> 🚧 **En desarrollo.** El repositorio tiene la estructura, pero el motor todavía no consulta los tranvías. Ver el [Plan](#plan).
 
 ## El problema
 
@@ -48,13 +48,38 @@ La idea es que tenga tres caras sobre el mismo motor:
 - **Web móvil**, que se abre con un QR y se lee en dos segundos mientras bajas las escaleras.
 - Más adelante, quizá, un **servidor MCP** para que un asistente responda "¿voy a E1 o a E2?".
 
-## Estado
+## Plan
 
 - [x] Licencia, estructura del paquete, tests y CI
-- [ ] Confirmar en el andén si los tranvías a **Vicent Andrés Estellés** también salen de Empalme 2 (en la web no aparecen en el panel de Empalme, igual que los de Lloma Llarga)
-- [ ] Leer el panel de próximos trenes de Metrovalencia
-- [ ] Decidir E1 / E2 y mostrarlo en la CLI (`--json` incluido)
-- [ ] Web móvil + QR
+
+**0. Antes de escribir el motor**
+
+- [ ] Confirmar en el andén si los tranvías a **Vicent Andrés Estellés** también salen de Empalme 2. En la web no aparecen en el panel de Empalme, igual que los de Lloma Llarga. Esto decide la regla.
+- [ ] Decidir dónde se aloja la web. Si el navegador no puede llamar directamente a Metrovalencia (CORS), hará falta un pequeño servidor intermedio, y eso puede hacer que convenga escribir el motor en JavaScript en vez de Python.
+
+**1. Que funcione**
+
+- [ ] Leer el panel de La Granja y quedarse con los tranvías que suben.
+- [ ] Aplicar la regla y decir `EMPALME 1` o `EMPALME 2` en la CLI (`--json` incluido).
+- [ ] Ante la duda, decirlo: si el próximo tranvía tiene un destino que la regla no conoce, la respuesta es "no lo sé", no una apuesta.
+- [ ] Tests con respuestas reales del panel guardadas, sin tocar la red.
+- [ ] Una semana de prueba en el andén, apuntando cada fallo. Grabar tomas para el vídeo durante esa semana.
+
+**2. La web**
+
+- [ ] Una sola pantalla con el andén en grande, que cargue rápido con mala cobertura.
+- [ ] Desplegarla en un dominio propio y definitivo (por ejemplo, `e1vse2.com`).
+
+**3. Los QR**
+
+- [ ] Que apunten a una ruta del dominio propio (como `e1vse2.com/qr`), para poder redirigirla si algún día cambia la web.
+- [ ] Decidir dónde ponerlos: carteles en la universidad, grupos de clase o, con permiso, FGV o la universidad. Sin permiso, nada pegado en la estación.
+
+**4. Lanzamiento**
+
+- [ ] Lanzamiento discreto en círculos cercanos (amigos, clase) para cazar los fallos que quedan, sobre todo si la regla de Vicent Andrés Estellés no está clara.
+- [ ] Montar el vídeo con las tomas reales del andén.
+- [ ] Gran lanzamiento: vídeo y post en los grupos de la universidad, redes y comunidades de proyectos abiertos.
 
 ## Desarrollo
 
