@@ -77,9 +77,18 @@ def share_image(font_path: str) -> Image.Image:
     mark = logo(400, rounded=False)
     image.paste(mark, (60, (height - 400) // 2 - 20), mark)
 
-    def line(text: str, size: int, y: int, fill: str, x: int = 500) -> None:
+    def measure(text: str, size: int) -> tuple[ImageFont.FreeTypeFont, int, int, int]:
         font = ImageFont.truetype(font_path, size)
-        left, top, _, _ = draw.textbbox((0, 0), text, font=font)
+        left, top, right, _ = draw.textbbox((0, 0), text, font=font)
+        return font, left, top, right - left
+
+    # The text column is as wide as EMPALME; the other lines are centred under it.
+    column_left = 500
+    _, _, _, column_width = measure("EMPALME", 120)
+
+    def line(text: str, size: int, y: int, fill: str) -> None:
+        font, left, top, text_width = measure(text, size)
+        x = column_left + (column_width - text_width) / 2
         draw.text((x - left, y - top), text, font=font, fill=fill)
 
     line("EMPALME", 120, 130, "#fff")
