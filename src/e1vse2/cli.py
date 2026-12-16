@@ -13,6 +13,7 @@ from collections.abc import Callable
 from datetime import datetime
 
 from e1vse2 import __version__, gtfs, metro
+from e1vse2.clock import spain_now
 from e1vse2.gtfs import Timetable, TimetableError
 from e1vse2.metro import Arrival, PanelError
 from e1vse2.rule import Candidate, Outcome, Verdict, decide
@@ -84,7 +85,7 @@ def main(
     argv: list[str] | None = None,
     fetch: Fetch = metro.fetch,
     timetable: LoadTimetable = gtfs.load,
-    clock: Callable[[], datetime] = datetime.now,
+    clock: Callable[[], datetime] = spain_now,
 ) -> int:
     args = build_parser().parse_args(argv)
     now = clock()
