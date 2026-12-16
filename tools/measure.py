@@ -1,4 +1,8 @@
-"""Graba los paneles de Empalme y La Granja cada 30 segundos, para medir el trayecto real.
+"""Graba los paneles de Empalme y La Granja cada 30 segundos.
+
+Sirve para comprobar con datos reales lo que la regla da por hecho: que la lanzadera de Lloma
+Llarga sale de Empalme a la hora del horario (se ve pasar por La Granja), y qué destinos aparecen
+en el panel de Empalme.
 
 Déjalo corriendo días o semanas: cada día va a su propio CSV en data/mediciones/, y si lo paras
 y lo vuelves a lanzar, sigue añadiendo donde lo dejó. Ctrl+C para pararlo.
@@ -9,16 +13,37 @@ y lo vuelves a lanzar, sigue añadiendo donde lo dejó. Ctrl+C para pararlo.
 from __future__ import annotations
 
 import argparse
+import csv
 import sys
 import time
+from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
 
 from e1vse2 import metro
-from e1vse2.metro import PanelError
-from e1vse2.travel import append_snapshot
+from e1vse2.metro import Arrival, PanelError
 
 STATIONS = {metro.EMPALME: "Empalme", metro.LA_GRANJA: "La Granja"}
+FIELDS = ["at", "station", "line", "destination", "wait", "minutes"]
+
+
+def append_snapshot(path: Path, at: datetime, station: int, arrivals: Iterable[Arrival]) -> int:
+    """Add one panel snapshot to a CSV file, creating it with a header if needed."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = not path.exists()
+    rows = 0
+    with path.open("a", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        if new:
+            writer.writerow(FIELDS)
+        for arrival in arrivals:
+            minutes = "" if arrival.minutes is None else arrival.minutes
+            stamp = at.isoformat(timespec="seconds")
+            writer.writerow(
+                [stamp, station, arrival.line, arrival.destination, arrival.wait, minutes]
+            )
+            rows += 1
+    return rows
 
 
 def main() -> int:

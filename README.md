@@ -66,38 +66,6 @@ La idea es que tenga tres caras sobre el mismo motor:
 - **Web móvil**, que se abre con un QR y se lee en dos segundos mientras bajas las escaleras.
 - Más adelante, quizá, un **servidor MCP** para que un asistente responda "¿voy a E1 o a E2?".
 
-## Medir el trayecto real
-
-¿Cuánto tarda de verdad un tranvía de Empalme a La Granja, con el semáforo? En vez de suponerlo o simularlo, se mide con los propios paneles.
-
-Los tranvías de Empalme 1 aparecen **en los dos paneles**. Si se graban los dos cada 30 segundos, se puede seguir a cada tranvía y ver cuándo desaparece del panel de Empalme (ha salido) y cuándo del de La Granja (ha llegado). La diferencia es el trayecto real, con el semáforo incluido. Con días de datos, son cientos de viajes reales.
-
-**1. Deja el grabador funcionando**, días o semanas:
-
-```sh
-python tools/measure.py
-```
-
-Graba de 6 a 23 h, cada 30 s, un CSV por día en `data/mediciones/` (no se sube a git). Si lo paras y lo vuelves a lanzar, sigue donde lo dejó. Hace dos peticiones pequeñas por consulta y nunca baja de 20 s entre consultas, para no cargar el servidor de Metrovalencia.
-
-**2. Mide cuánto tardas tú** de bajar del metro al andén del tranvía. Eso no lo sabe ningún panel: con el cronómetro del móvil un par de días basta.
-
-**3. Analiza** siempre que quieras. Lee todo lo grabado hasta ahora, así que cada día que pasa el resultado es más fiable:
-
-```sh
-python tools/analyze.py --andando 1.5
-```
-
-Te da el trayecto real (mediana, percentil 90 y máximo, también por franja horaria) y un **margen sugerido** para probar con `e1vse2 --margen N`.
-
-Cómo se calcula el margen: la regla compara el número del panel de La Granja con el margen, así que lo que importa es cuánto se adelanta ese panel a la salida real de Empalme. El margen sugerido es ese adelanto en el percentil 90 más lo que tardas andando. Así, 9 de cada 10 veces que la app te mande a un andén, te dará tiempo.
-
-Limitaciones:
-
-- Los paneles dan estimaciones en minutos enteros y se consultan cada 30 s, así que cada viaje tiene un error de ±0,5 min. Con muchos viajes se compensa.
-- Los tranvías de Lloma Llarga (E2) no se pueden medir así, porque nunca salen en el panel de Empalme. Se supone que tardan lo mismo, porque a partir de donde se juntan las vías hacen el mismo recorrido.
-- Para que grabe semanas, el ordenador tiene que estar encendido. En Windows se puede lanzar al arrancar con el Programador de tareas, o dejarlo en una Raspberry Pi o un servidor barato.
-
 ## Plan
 
 - [x] Licencia, estructura del paquete, tests y CI
@@ -114,8 +82,6 @@ Limitaciones:
 - [x] Aplicar la regla y decir `EMPALME 1` o `EMPALME 2` en la CLI (`--json` incluido).
 - [x] Ante la duda, decirlo: destino desconocido o dos tranvías a la vez desde andenes distintos.
 - [x] Tests con respuestas reales del panel guardadas, sin tocar la red.
-- [x] Grabador y análisis para medir el trayecto real ([Medir el trayecto real](#medir-el-trayecto-real)).
-- [ ] Dejar el grabador funcionando semanas y fijar el margen con los datos. Si cambia mucho según la hora, que la regla use un margen por franja horaria.
 - [ ] Una semana de prueba en el andén, apuntando cada fallo. Grabar tomas para el vídeo durante esa semana.
 
 **2. La web**
