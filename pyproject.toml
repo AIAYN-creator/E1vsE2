@@ -31,9 +31,6 @@ Issues = "https://github.com/AIAYN-creator/E1vsE2/issues"
 [tool.hatch.build.targets.wheel]
 packages = ["src/e1vse2"]
 
-[tool.vercel]
-entrypoint = "e1vse2.web:app"
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

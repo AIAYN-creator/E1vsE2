@@ -24,3 +24,6 @@ Thumbs.db
 
 # Mediciones de measure.py
 /data/
+
+.vercel
+.env*
