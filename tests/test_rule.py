@@ -1,94 +1,106 @@
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
 
+from e1vse2.gtfs import Departure
 from e1vse2.metro import Arrival, parse
 from e1vse2.rule import Outcome, decide, name_key
 
 FIXTURES = Path(__file__).parent / "fixtures"
+NOW = datetime(2026, 12, 17, 8, 0)
 
 
 def tram(destination: str, minutes: int, line: str = "4") -> Arrival:
+    """A tram on the Empalme panel."""
     return Arrival(line=line, destination=destination, wait=f"{minutes} min")
 
 
-def test_lloma_llarga_first_means_empalme_2():
-    verdict = decide([tram("Ll. Llarga - Terramelar", 4), tram("Mas del Rosari", 9)])
+def shuttle(minutes: float, starts_here: bool = True) -> Departure:
+    """A Lloma Llarga departure from the timetable, minutes from NOW."""
+    return Departure(NOW + timedelta(minutes=minutes), starts_here)
+
+
+def test_the_shuttle_leaving_first_means_empalme_2():
+    verdict = decide([tram("Mas del Rosari", 9)], [shuttle(4)], NOW)
     assert verdict.outcome is Outcome.PLATFORM
     assert verdict.platform == 2
-    assert verdict.tram.destination == "Ll. Llarga - Terramelar"
+    assert verdict.first.source == "timetable"
 
 
 @pytest.mark.parametrize(
     "destination", ["Mas del Rosari", "Fira València", "Vicent Andrés Estellés"]
 )
-def test_anything_else_first_means_empalme_1(destination):
-    verdict = decide([tram(destination, 4), tram("Ll. Llarga - Terramelar", 9)])
+def test_an_empalme_1_tram_leaving_first_means_empalme_1(destination):
+    verdict = decide([tram(destination, 3)], [shuttle(8)], NOW)
     assert verdict.platform == 1
+    assert verdict.first.destination == destination
 
 
-def test_the_order_comes_from_the_minutes_not_the_panel_listing():
-    verdict = decide([tram("Mas del Rosari", 9), tram("Ll. Llarga - Terramelar", 4)])
-    assert verdict.platform == 2
+def test_both_platforms_are_reported():
+    verdict = decide([tram("Mas del Rosari", 3)], [shuttle(8)], NOW)
+    assert verdict.empalme_1.leaves == NOW + timedelta(minutes=3)
+    assert verdict.empalme_2.leaves == NOW + timedelta(minutes=8)
 
 
-def test_trams_heading_down_are_ignored():
-    verdict = decide([tram("Dr. Lluch", 3), tram("Empalme", 4), tram("Fira València", 6)])
-    assert verdict.platform == 1
+def test_trams_heading_down_and_other_lines_are_ignored():
+    panel = [tram("Dr. Lluch", 2), tram("Torrent", 2, line="1"), tram("Fira València", 9)]
+    assert decide(panel, [shuttle(5)], NOW).platform == 2
 
 
-def test_other_lines_are_ignored():
-    verdict = decide([tram("Ll. Llarga - Terramelar", 3, line="2"), tram("Mas del Rosari", 6)])
-    assert verdict.platform == 1
+def test_a_tram_leaving_before_you_can_walk_there_is_gone():
+    assert decide([tram("Mas del Rosari", 0)], [shuttle(5)], NOW).platform == 2
+    assert decide([tram("Mas del Rosari", 1)], [shuttle(5)], NOW).platform == 1
+    assert decide([tram("Mas del Rosari", 1)], [shuttle(5)], NOW, walk=2).platform == 2
 
 
-@pytest.mark.parametrize("minutes", [0, 1, 2, 3])
-def test_a_tram_about_to_reach_la_granja_has_already_left_empalme(minutes):
-    verdict = decide([tram("Ll. Llarga - Terramelar", minutes), tram("Mas del Rosari", 8)])
-    assert verdict.platform == 1
+def test_a_shuttle_that_has_left_is_gone():
+    assert decide([tram("Mas del Rosari", 6)], [shuttle(0.5)], NOW).platform == 1
 
 
-def test_the_margin_can_be_changed():
-    trams = [tram("Ll. Llarga - Terramelar", 4), tram("Mas del Rosari", 8)]
-    assert decide(trams).platform == 2
-    assert decide(trams, margin=4).platform == 1
-    assert decide(trams, margin=0).platform == 2
-
-
-def test_an_unknown_destination_is_not_a_guess():
-    verdict = decide([tram("Nova Parada", 4), tram("Mas del Rosari", 9)])
-    assert verdict.outcome is Outcome.UNKNOWN_DESTINATION
-    assert verdict.platform is None
-
-
-def test_two_platforms_at_the_same_minute_is_a_tie():
-    verdict = decide([tram("Mas del Rosari", 5), tram("Ll. Llarga - Terramelar", 5)])
+def test_too_close_to_call_is_a_tie():
+    verdict = decide([tram("Mas del Rosari", 4)], [shuttle(4.5)], NOW)
     assert verdict.outcome is Outcome.TIE
     assert verdict.platform is None
 
 
-def test_two_trams_from_the_same_platform_at_the_same_minute_is_no_tie():
-    verdict = decide([tram("Mas del Rosari", 5), tram("Fira València", 5)])
-    assert verdict.platform == 1
+def test_a_minute_apart_is_not_a_tie():
+    assert decide([tram("Mas del Rosari", 4)], [shuttle(5)], NOW).platform == 1
 
 
-def test_nothing_catchable_heading_up():
-    assert decide([tram("Dr. Lluch", 4), tram("Fira València", 1)]).outcome is Outcome.NO_TRAMS
-    assert decide([]).outcome is Outcome.NO_TRAMS
+def test_two_trams_from_the_same_platform_together_are_no_tie():
+    panel = [tram("Mas del Rosari", 4), tram("Fira València", 4)]
+    assert decide(panel, [shuttle(9)], NOW).platform == 1
 
 
-def test_unreadable_waits_are_skipped():
-    unreadable = Arrival(line="4", destination="Ll. Llarga - Terramelar", wait="--")
-    assert decide([unreadable, tram("Fira València", 6)]).platform == 1
+def test_a_tram_passing_through_to_lloma_llarga_is_not_a_guess():
+    verdict = decide([tram("Mas del Rosari", 9)], [shuttle(4, starts_here=False)], NOW)
+    assert verdict.outcome is Outcome.UNKNOWN_PLATFORM
+    assert verdict.first.source == "timetable"
+
+
+def test_an_unknown_destination_on_the_panel_is_not_a_guess():
+    verdict = decide([tram("Nova Parada", 3)], [shuttle(8)], NOW)
+    assert verdict.outcome is Outcome.UNKNOWN_PLATFORM
+    assert verdict.first.destination == "Nova Parada"
+
+
+def test_beyond_the_horizon_there_is_no_answer():
+    assert decide([], [shuttle(16)], NOW).outcome is Outcome.NO_TRAMS
+    assert decide([], [], NOW).outcome is Outcome.NO_TRAMS
+
+
+def test_with_the_panel_empty_the_shuttle_can_still_decide():
+    assert decide([], [shuttle(6)], NOW).platform == 2
+
+
+def test_the_real_empalme_panel_against_a_shuttle():
+    # 19:42: on the panel, Vicent Andrés Estellés leaves in 5 min.
+    panel = parse((FIXTURES / "empalme.json").read_bytes())
+    assert decide(panel, [shuttle(9)], NOW).platform == 1
+    assert decide(panel, [shuttle(3)], NOW).platform == 2
 
 
 def test_names_match_without_accents_or_punctuation():
     assert name_key("Fira València") == name_key("FIRA VALENCIA") == name_key("fira valència")
     assert name_key("Ll. Llarga - Terramelar") == name_key("Ll Llarga Terramelar")
-
-
-def test_the_real_la_granja_panel():
-    # 19:42: Fira València at 2 min has gone; Vicent Andrés Estellés and Lloma Llarga are both
-    # due at 7. They leave from different platforms, so the honest answer is that it is too close.
-    verdict = decide(parse((FIXTURES / "la-granja.json").read_bytes()))
-    assert verdict.outcome is Outcome.TIE

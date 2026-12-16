@@ -1,11 +1,13 @@
 """Which Empalme platform the next tram up to Campus leaves from.
 
-Every tram heading up passes La Granja right after Empalme, whichever platform it left from, and
-trams do not overtake each other. So the order on La Granja's panel is the order they leave
-Empalme in, and the first one there you can still catch decides the platform. No travel times
-are worked out: the traffic light before La Granja delays everyone alike and cannot reorder them.
+Both platforms are compared on the same clock, departures from Empalme, each from its best source:
 
-When the answer is not clear, the verdict says so instead of guessing.
+- Empalme 1: the live "next trains" panel of Empalme, which lists Empalme 1 and nothing else.
+- Empalme 2: the timetable of the Lloma Llarga shuttle, which starts its run there and so leaves
+  on time.
+
+The first tram you can still reach decides. When the answer is not clear, the verdict says so
+instead of guessing.
 """
 
 from __future__ import annotations
@@ -13,19 +15,24 @@ from __future__ import annotations
 import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from enum import Enum
 
+from e1vse2.gtfs import Departure
 from e1vse2.metro import Arrival
 
 LINE = "4"
 
-MISSED_WITHIN = 3
-"""A tram due at La Granja within this many minutes is treated as gone.
+WALK = 1
+"""Minutes from where you check the answer to the tram platform. Trams leaving sooner are gone."""
 
-It covers two things: the run from Empalme to La Granja, which the panel puts at one or two
-minutes but takes longer in practice, even with the traffic light green; and getting off the
-metro and onto the tram platform. The test week is where this number gets settled.
-"""
+HORIZON = 15
+"""How far ahead an answer is given. The Empalme panel only sees about twenty minutes ahead, so
+past this an Empalme 1 tram could be missing from it and the comparison would be unfair."""
+
+TIE = timedelta(minutes=1)
+"""Departures from different platforms closer than this are too close to call. The panel counts
+whole minutes, so a tram shown at "4 min" leaves any time in the next minute after that."""
 
 
 def name_key(name: str) -> str:
@@ -34,63 +41,84 @@ def name_key(name: str) -> str:
     return "".join(c for c in decomposed.lower() if c.isascii() and c.isalnum())
 
 
-PLATFORM_BY_DESTINATION = {
-    name_key("Ll. Llarga - Terramelar"): 2,
-    name_key("Mas del Rosari"): 1,
-    name_key("Fira València"): 1,
-    # Listed on the Empalme panel, which never shows Empalme 2, so it leaves from Empalme 1.
-    # Still to be confirmed on the platform itself.
-    name_key("Vicent Andrés Estellés"): 1,
-}
-
-HEADING_DOWN = {name_key("Dr. Lluch"), name_key("Empalme")}
+EMPALME_1 = {name_key(n) for n in ("Mas del Rosari", "Fira València", "Vicent Andrés Estellés")}
+HEADING_DOWN = {name_key(n) for n in ("Dr. Lluch", "Empalme")}
 
 
 class Outcome(Enum):
     PLATFORM = "platform"
     """A platform was chosen."""
-    UNKNOWN_DESTINATION = "unknown_destination"
-    """The next tram goes somewhere the rule has never seen."""
+    UNKNOWN_PLATFORM = "unknown_platform"
+    """The next tram is one whose platform nobody has confirmed."""
     TIE = "tie"
-    """The next two trams leave from different platforms at the same minute."""
+    """The next two trams leave from different platforms at about the same time."""
     NO_TRAMS = "no_trams"
-    """The panel shows no tram heading up that can still be caught."""
+    """Nothing heading up that can still be caught within the horizon."""
+
+
+@dataclass(frozen=True)
+class Candidate:
+    leaves: datetime
+    platform: int | None
+    destination: str
+    source: str
+    """"panel" for the live Empalme panel, "timetable" for the shuttle timetable."""
 
 
 @dataclass(frozen=True)
 class Verdict:
     outcome: Outcome
     platform: int | None = None
-    tram: Arrival | None = None
+    first: Candidate | None = None
+    """The tram the answer was decided on, or the one that made it unclear."""
+    empalme_1: Candidate | None = None
+    empalme_2: Candidate | None = None
 
 
-def decide(la_granja: Iterable[Arrival], margin: int = MISSED_WITHIN) -> Verdict:
-    """The platform to wait at in Empalme, from the arrivals on La Granja's panel.
+def candidates(
+    empalme: Iterable[Arrival], lloma_llarga: Iterable[Departure], now: datetime
+) -> list[Candidate]:
+    found = []
+    for tram in empalme:
+        key = name_key(tram.destination)
+        if tram.line != LINE or key in HEADING_DOWN or tram.minutes is None:
+            continue
+        platform = 1 if key in EMPALME_1 else None
+        leaves = now + timedelta(minutes=tram.minutes)
+        found.append(Candidate(leaves, platform, tram.destination, "panel"))
+    for departure in lloma_llarga:
+        platform = 2 if departure.starts_here else None
+        found.append(Candidate(departure.at, platform, "Ll. Llarga - Terramelar", "timetable"))
+    return sorted(found, key=lambda c: c.leaves)
 
-    Trams due at La Granja within `margin` minutes are treated as already gone.
-    """
-    heading_up = [
-        tram
-        for tram in la_granja
-        if tram.line == LINE and name_key(tram.destination) not in HEADING_DOWN
+
+def decide(
+    empalme: Iterable[Arrival],
+    lloma_llarga: Iterable[Departure],
+    now: datetime,
+    walk: int = WALK,
+) -> Verdict:
+    """The platform to wait at, from Empalme's panel and the shuttle timetable."""
+    reachable = [
+        c
+        for c in candidates(empalme, lloma_llarga, now)
+        if now + timedelta(minutes=walk) <= c.leaves <= now + timedelta(minutes=HORIZON)
     ]
-    catchable = sorted(
-        (t for t in heading_up if t.minutes is not None and t.minutes > margin),
-        key=lambda t: t.minutes,
-    )
-    if not catchable:
+    first_1 = next((c for c in reachable if c.platform == 1), None)
+    first_2 = next((c for c in reachable if c.platform == 2), None)
+    if not reachable:
         return Verdict(Outcome.NO_TRAMS)
 
-    first = catchable[0]
-    platform = PLATFORM_BY_DESTINATION.get(name_key(first.destination))
-    if platform is None:
-        return Verdict(Outcome.UNKNOWN_DESTINATION, tram=first)
+    first = reachable[0]
+    if first.platform is None:
+        return Verdict(Outcome.UNKNOWN_PLATFORM, first=first, empalme_1=first_1, empalme_2=first_2)
 
-    for other in catchable[1:]:
-        if other.minutes != first.minutes:
+    for other in reachable[1:]:
+        if other.leaves - first.leaves >= TIE:
             break
-        other_platform = PLATFORM_BY_DESTINATION.get(name_key(other.destination))
-        if other_platform != platform:
-            return Verdict(Outcome.TIE, tram=first)
+        if other.platform != first.platform:
+            return Verdict(Outcome.TIE, first=first, empalme_1=first_1, empalme_2=first_2)
 
-    return Verdict(Outcome.PLATFORM, platform=platform, tram=first)
+    return Verdict(
+        Outcome.PLATFORM, first.platform, first=first, empalme_1=first_1, empalme_2=first_2
+    )
