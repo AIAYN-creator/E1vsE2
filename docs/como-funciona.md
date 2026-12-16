@@ -1,0 +1,64 @@
+# Cómo funciona
+
+[← Volver al README](../README.md)
+
+- [El problema](#el-problema)
+- [La regla](#la-regla)
+- [Las fuentes de datos](#las-fuentes-de-datos)
+- [Lo que sabemos de los datos](#lo-que-sabemos-de-los-datos)
+- [Cuándo dice «no lo sé»](#cuándo-dice-no-lo-sé)
+- [Cómo se cuida a Metrovalencia](#cómo-se-cuida-a-metrovalencia)
+
+## El problema
+
+Desde que Empalme se dividió en dos andenes, el tranvía de la línea 4 hacia **Lloma Llarga - Terramelar** sale de **Empalme 2**, y el resto (Mas del Rosari, Fira València, Vicent Andrés Estellés) de **Empalme 1**. Para ir a Campus (Burjassot) vale cualquiera.
+
+El luminoso de Empalme 1 no anuncia los tranvías de Empalme 2, así que al bajar del metro no sabes a qué andén ir. La web de Metrovalencia tiene el mismo punto ciego: su panel de «próximos trenes» de Empalme solo muestra la lanzadera de Lloma Llarga un rato antes, mientras vuelve hacia Empalme, y deja de mostrarla cuando ya espera en el andén.
+
+Solo importa a la ida. A la vuelta, los dos andenes llevan al mismo transbordo con las líneas 1, 2 y 7.
+
+## La regla
+
+Se compara **cuándo sale de Empalme** el próximo tranvía de cada andén, y gana el primero al que todavía te da tiempo a llegar:
+
+```
+E1: Fira València, sale a las 20:22   (panel en vivo)
+E2: Lloma Llarga, sale a las 20:28    (horario)
+→ EMPALME 1
+```
+
+- Un tranvía que el panel marca a «0 min» ya se está yendo y no cuenta. No hace falta ajustar nada más: si se te escapa la lanzadera, el siguiente es seguro de Empalme 1, porque ella pasa cada 20 minutos; si se te escapa el de Empalme 1, vuelves a preguntar.
+- Mira hasta una hora por delante, porque de noche los tranvías a Campus pasan cada 20 minutos o más.
+- La lanzadera del horario solo cuenta hasta donde llega el panel en ese momento (unos 20 minutos de día y más de 40 de noche). Más allá, un tranvía de Empalme 1 podría salir antes sin estar todavía en el panel.
+
+El código está en [`src/e1vse2/rule.py`](../src/e1vse2/rule.py).
+
+## Las fuentes de datos
+
+| Andén | Fuente | Por qué es fiable |
+|---|---|---|
+| **Empalme 1** | El panel de «próximos trenes» de Empalme, en tiempo real | Muestra cada tranvía de Empalme 1 hasta que sale |
+| **Empalme 2** | El [horario oficial en GTFS](https://www.metrovalencia.es/google_transit_feed/google_transit.zip) de la lanzadera de Lloma Llarga | La lanzadera **empieza** su recorrido en Empalme, así que no arrastra retrasos y sale a su hora |
+
+El panel es el mismo que usa la web de Metrovalencia. No hay una API pública: se lee la respuesta que su web pide a su propio servidor ([`src/e1vse2/metro.py`](../src/e1vse2/metro.py)). Un navegador no puede pedirla directamente porque las cabeceras CORS de Metrovalencia están mal formadas, así que la web necesita su propio servidor.
+
+El horario se extrae del GTFS ([`src/e1vse2/gtfs.py`](../src/e1vse2/gtfs.py)). La web lo lleva dentro del paquete y GitHub Actions lo actualiza cada semana. La CLI lo descarga y lo guarda en la caché del usuario (unos 12 KB) durante una semana.
+
+## Lo que sabemos de los datos
+
+- **La lanzadera en el panel.** El panel de Empalme la muestra mientras vuelve de Lloma Llarga, de unos 14 a 8 minutos antes de su salida, y deja de mostrarla cuando espera en Empalme 2. Por eso, si un tranvía a Lloma Llarga del panel coincide con una salida del horario, se reconoce como la lanzadera.
+- **El horario.** En un día laborable la lanzadera sale de Empalme a las **:08, :28 y :48**, de 06:22 a 22:33. Los fines de semana, cada 30 minutos.
+- **Lo que el GTFS no sabe.** Empalme es una sola parada: no separa los dos andenes. La lanzadera se reconoce porque sus viajes empiezan en Empalme y acaban en Lloma Llarga. Algunos tranvías de Empalme 1, como los de Fira València, no aparecen en el GTFS; por eso Empalme 1 sale del panel en vivo.
+- **Lo que falta por confirmar** está en la [hoja de ruta](roadmap.md#0-decisiones-previas) y se comprueba con las [grabaciones de los paneles](desarrollo.md#comprobar-las-suposiciones-con-datos).
+
+## Cuándo dice «no lo sé»
+
+Ante la duda, no apuesta:
+
+- **«No lo sé»**, si el próximo tranvía es uno cuyo andén nadie ha confirmado, como los que vienen de Beterò y siguen hasta Lloma Llarga.
+- **«Cualquiera te vale»**, si salen de los dos andenes con menos de un minuto de diferencia.
+- **«No veo ningún tranvía»**, si no hay ninguno hacia Campus en la próxima hora.
+
+## Cómo se cuida a Metrovalencia
+
+El panel se consulta como mucho una vez cada 20 segundos, tenga la web los usuarios que tenga. Las respuestas llevan `s-maxage=20`, así que la CDN de Vercel sirve a todos los demás desde su caché. Las peticiones se identifican con un `User-Agent` propio que enlaza a este repositorio.

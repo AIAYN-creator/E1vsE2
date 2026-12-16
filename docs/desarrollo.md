@@ -1,0 +1,101 @@
+# Desarrollo
+
+[← Volver al README](../README.md)
+
+- [Preparar el entorno](#preparar-el-entorno)
+- [Estructura](#estructura)
+- [La web en local](#la-web-en-local)
+- [Publicar la web](#publicar-la-web)
+- [El horario de la lanzadera](#el-horario-de-la-lanzadera)
+- [El logo y los iconos](#el-logo-y-los-iconos)
+- [Comprobar las suposiciones con datos](#comprobar-las-suposiciones-con-datos)
+
+Para proponer cambios, lee también [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Preparar el entorno
+
+```sh
+git clone https://github.com/AIAYN-creator/E1vsE2
+cd E1vsE2
+python -m venv .venv
+# Windows: .venv\Scripts\activate · Linux/macOS: source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+ruff check . && ruff format --check .
+```
+
+Los tests no tocan la red: usan respuestas reales del panel guardadas en [`tests/fixtures/`](../tests/fixtures/). El [CI](https://github.com/AIAYN-creator/E1vsE2/actions/workflows/ci.yml) los pasa con Python 3.10 y 3.13 en cada `push`.
+
+## Estructura
+
+| Ruta | Qué hay |
+|---|---|
+| [`src/e1vse2/rule.py`](../src/e1vse2/rule.py) | La regla que decide el andén |
+| [`src/e1vse2/metro.py`](../src/e1vse2/metro.py) | Lectura del panel de «próximos trenes» de Metrovalencia |
+| [`src/e1vse2/gtfs.py`](../src/e1vse2/gtfs.py) | Extracción del horario de la lanzadera del GTFS |
+| [`src/e1vse2/clock.py`](../src/e1vse2/clock.py) | La hora de España, corra donde corra el código |
+| [`src/e1vse2/cli.py`](../src/e1vse2/cli.py) | La línea de comandos |
+| [`src/e1vse2/web.py`](../src/e1vse2/web.py) | La web y la API, una app WSGI sin dependencias |
+| [`src/e1vse2/evidence.py`](../src/e1vse2/evidence.py) | El análisis de las grabaciones de los paneles |
+| [`app.py`](../app.py) | El punto de entrada que busca Vercel |
+| [`tools/`](../tools/) | Grabador, comprobador, actualizador del horario y generador de iconos |
+
+## La web en local
+
+```sh
+python -m e1vse2.web
+```
+
+Abre <http://localhost:8000>. El puerto se cambia con la variable `PORT`. La API está en <http://localhost:8000/api/anden>.
+
+## Publicar la web
+
+La web está en [Vercel](https://vercel.com) (plan Hobby, gratuito) y se vuelve a publicar con cada `push` a `main`. Para publicarla en otra cuenta:
+
+1. En Vercel, *Add New → Project* e importa el repositorio.
+2. *Deploy*. No hace falta configurar nada: Vercel encuentra la app en [`app.py`](../app.py).
+
+O desde la terminal, con la [Vercel CLI](https://vercel.com/docs/cli):
+
+```sh
+vercel login
+vercel deploy --prod
+```
+
+Como es una app WSGI normal, también funciona en cualquier servidor con Gunicorn, uWSGI o similar apuntando a `app:app`.
+
+## El horario de la lanzadera
+
+El horario va dentro del paquete, en [`src/e1vse2/data/lloma-llarga.json`](../src/e1vse2/data/lloma-llarga.json). El workflow [Horario de la lanzadera](https://github.com/AIAYN-creator/E1vsE2/actions/workflows/timetable.yml) lo actualiza cada lunes y solo sube un commit si ha cambiado. Se puede lanzar a mano desde GitHub Actions, o en local:
+
+```sh
+python tools/update_timetable.py
+```
+
+## El logo y los iconos
+
+El logo (en negro y en blanco), los favicons y la imagen para compartir están en [`src/e1vse2/static/`](../src/e1vse2/static/). El logo se dibuja solo con rectángulos, sin fuentes. Para regenerarlos hace falta Pillow y una fuente muy gruesa para el texto de la imagen para compartir:
+
+```sh
+pip install pillow
+python tools/make_icons.py --font C:/Windows/Fonts/seguibl.ttf
+```
+
+La web enlaza cada icono con una huella de su contenido (`?v=…`), así que los navegadores ven el dibujo nuevo en cuanto cambia.
+
+## Comprobar las suposiciones con datos
+
+La regla da por hechas algunas cosas que todavía hay que confirmar (están en la [hoja de ruta](roadmap.md#0-decisiones-previas)). Para eso se graban los paneles de Empalme y La Granja:
+
+```sh
+python tools/measure.py   # déjalo grabando días: los dos paneles cada 30 s, de 6 a 23 h
+python tools/check.py     # cuando quieras: lee todo lo grabado y responde
+```
+
+`check.py` responde, con todos los días grabados:
+
+1. **Si todos los tranvías a Vicent Andrés Estellés salen de Empalme 1.** Uno que llega a La Granja sin haber salido antes en el panel de Empalme ha salido de Empalme 2.
+2. **Qué tranvías a Lloma Llarga aparecen en el panel de Empalme:** la lanzadera de vuelta, o uno de paso.
+3. **Si la lanzadera cumple su horario:** su llegada a La Granja frente a su hora de salida, con los retrasos listados.
+
+Las grabaciones se guardan en `data/mediciones/`, un CSV por día, y no se suben a git. Para grabar semanas seguidas, el ordenador tiene que estar encendido: en Windows se puede lanzar al arrancar con el Programador de tareas, o dejarlo en un servidor.
