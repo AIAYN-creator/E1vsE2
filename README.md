@@ -1,8 +1,23 @@
-# E1vsE2
+<p align="center">
+  <img src="src/e1vse2/static/icon-512.png" width="112" alt="Logo de E1vsE2: un tranvía de frente, blanco sobre negro">
+</p>
 
-**¿Empalme 1 o Empalme 2?** Te dice a qué andén ir en Empalme para subir hacia Campus (Burjassot) en Metrovalencia.
+<h1 align="center">E1vsE2</h1>
 
-> 🚧 **En pruebas.** La CLI ya funciona, pero aún no se ha probado en el andén. Ver el [Plan](#plan).
+<p align="center">
+  <strong>¿Empalme 1 o Empalme 2?</strong> Te dice a qué andén ir en Empalme para subir hacia Campus (Burjassot) en Metrovalencia.
+</p>
+
+<p align="center">
+  <a href="https://e1vse2.vercel.app"><img src="https://img.shields.io/badge/web-e1vse2.vercel.app-000?logo=vercel" alt="Web: e1vse2.vercel.app"></a>
+  <a href="https://github.com/AIAYN-creator/E1vsE2/actions/workflows/ci.yml"><img src="https://github.com/AIAYN-creator/E1vsE2/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/AIAYN-creator/E1vsE2/actions/workflows/timetable.yml"><img src="https://github.com/AIAYN-creator/E1vsE2/actions/workflows/timetable.yml/badge.svg" alt="Horario de la lanzadera"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/dependencias-0-brightgreen" alt="Sin dependencias">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/AIAYN-creator/E1vsE2" alt="Licencia MIT"></a>
+</p>
+
+> 🚧 **En pruebas.** La web y la CLI ya funcionan, pero aún se están comprobando en el andén. Ver el [Plan](#plan).
 
 ## El problema
 
@@ -10,7 +25,7 @@ Desde que Empalme se dividió en dos andenes, el tranvía de L4 hacia **Lloma Ll
 
 Si vas a Campus te vale cualquiera. Pero el luminoso de Empalme 1 no anuncia los de Empalme 2, así que bajas del metro sin saber a qué andén ir y, muchas veces, eliges mal.
 
-La web de Metrovalencia tiene el mismo punto ciego: el panel de "próximos trenes" de Empalme no muestra nunca los tranvías de Lloma Llarga.
+La web de Metrovalencia tiene el mismo punto ciego: el panel de "próximos trenes" de Empalme solo muestra el tranvía de Lloma Llarga un rato antes, mientras vuelve hacia Empalme, y deja de mostrarlo cuando ya espera en el andén.
 
 ## Cómo lo resuelve
 
@@ -169,11 +184,13 @@ pip install -e ".[dev]"
 pytest
 ```
 
+El logo, los favicons y la imagen para compartir están en `src/e1vse2/static/`. Se regeneran con `python tools/make_icons.py --font <fuente muy gruesa>`, que necesita Pillow; la web no.
+
 Para colaborar, mira [CONTRIBUTING.md](CONTRIBUTING.md). Para avisar de un problema de seguridad, [SECURITY.md](SECURITY.md).
 
 ## Aviso
 
-Proyecto independiente, sin relación con Metrovalencia ni con FGV. Usa los mismos datos públicos que muestra su web, que pueden cambiar sin aviso, llevar retraso o fallar. Tómalo como una ayuda, no como un horario oficial.
+Proyecto independiente, sin relación con Metrovalencia ni con FGV. El logo es un pictograma genérico de tranvía, no el de Metrovalencia. Usa los mismos datos públicos que muestra su web, que pueden cambiar sin aviso, llevar retraso o fallar. Tómalo como una ayuda, no como un horario oficial.
 
 ## Licencia
 
