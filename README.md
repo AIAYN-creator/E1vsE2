@@ -14,20 +14,24 @@ La web de Metrovalencia tiene el mismo punto ciego: el panel de "próximos trene
 
 ## Cómo lo resuelve
 
-Todos los tranvías que van a Campus pasan por la estación **Campus**, y su panel sí los muestra todos, con un mismo reloj. Así que:
+Todos los tranvías que suben, salgan de E1 o de E2, pasan justo después por **La Granja**, y su panel sí los muestra todos juntos. Así que:
 
-1. Se consulta el panel de próximos trenes de **Campus**.
+1. Se consulta el panel de próximos trenes de **La Granja**.
 2. Se quedan solo los tranvías que **suben** (se descartan los que van hacia Empalme o Dr. Lluch).
-3. Se descartan los que ya han pasado por Empalme y no te dará tiempo a coger.
+3. Se descartan los que llegan a La Granja en 0-1 min: esos ya han salido de Empalme.
 4. El primero que queda decide: si va a **Lloma Llarga → Empalme 2**; si no, **→ Empalme 1**.
 
 ```
-Próximo hacia Campus: Lloma Llarga, en 4 min
-→ Ve a EMPALME 2
-(Empalme 1: Mas del Rosari, en 9 min)
+→ EMPALME 2
 ```
 
+No hace falta calcular tiempos. Los tranvías no se adelantan entre sí, así que **el orden en La Granja es el orden en que salen de Empalme**. El semáforo de antes de La Granja retrasa a todos por igual y no cambia ese orden.
+
+No sirve la parada anterior a Empalme: la lanzadera de Lloma Llarga empieza en Empalme y a menudo espera allí.
+
 Solo importa a la ida. A la vuelta, los dos andenes llevan al mismo transbordo con las líneas 1, 2 y 7.
+
+Si algún día FGV pone un luminoso en Empalme 2 y lo publica en su web, se leerá de ahí directamente. La herramienta seguirá siendo útil, porque desde Empalme 1 no se ve el luminoso de Empalme 2.
 
 ## Uso
 
@@ -47,10 +51,10 @@ La idea es que tenga tres caras sobre el mismo motor:
 ## Estado
 
 - [x] Licencia, estructura del paquete, tests y CI
+- [ ] Confirmar en el andén si los tranvías a **Vicent Andrés Estellés** también salen de Empalme 2 (en la web no aparecen en el panel de Empalme, igual que los de Lloma Llarga)
 - [ ] Leer el panel de próximos trenes de Metrovalencia
 - [ ] Decidir E1 / E2 y mostrarlo en la CLI (`--json` incluido)
 - [ ] Web móvil + QR
-- [ ] Estimar los tranvías que el panel aún no ve (la lanzadera de Lloma Llarga va cada ~20 min)
 
 ## Desarrollo
 
