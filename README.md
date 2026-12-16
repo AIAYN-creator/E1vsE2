@@ -18,7 +18,7 @@ Compara **cuándo sale de Empalme** el próximo tranvía de cada andén, cada un
 
 | Andén | Fuente | Por qué es fiable |
 |---|---|---|
-| **Empalme 1** | El panel de "próximos trenes" de Empalme, en tiempo real | Es justo lo que muestra: Empalme 1 y nada más |
+| **Empalme 1** | El panel de "próximos trenes" de Empalme, en tiempo real | Muestra cada tranvía de Empalme 1 hasta que sale |
 | **Empalme 2** | El [horario oficial](https://www.metrovalencia.es/google_transit_feed/google_transit.zip) (GTFS) de la lanzadera de Lloma Llarga | La lanzadera **empieza** su recorrido en Empalme, así que no arrastra retrasos y sale a su hora. Muchas veces se la ve esperando su turno |
 
 El primero al que todavía te da tiempo a llegar decide:
@@ -35,9 +35,11 @@ Solo importa a la ida. A la vuelta, los dos andenes llevan al mismo transbordo c
 
 Si algún día FGV pone un luminoso en Empalme 2 y lo publica en su web, se leerá de ahí directamente. La herramienta seguirá siendo útil, porque desde Empalme 1 no se ve el luminoso de Empalme 2.
 
-### Lo que sabemos del horario
+### Lo que sabemos de los datos
 
-En un día laborable, la lanzadera sale de Empalme a **:08, :28 y :48**, de 06:22 a 22:33. Los fines de semana, cada 30 minutos. El horario se descarga una vez por semana y se guarda en la caché del usuario (unos 12 KB).
+El panel de Empalme también muestra la lanzadera, pero solo mientras vuelve de Lloma Llarga: de unos 14 a 8 minutos antes de su salida. Cuando llega a Empalme 2 y se queda esperando su turno, desaparece del panel. Por eso la app la reconoce como Empalme 2 si coincide con una salida del horario.
+
+Según el horario, en un día laborable la lanzadera sale de Empalme a **:08, :28 y :48**, de 06:22 a 22:33. Los fines de semana, cada 30 minutos. El horario se descarga una vez por semana y se guarda en la caché del usuario (unos 12 KB).
 
 En el GTFS, Empalme es una sola parada: no separa los dos andenes. La lanzadera se reconoce porque sus viajes empiezan en Empalme y acaban en Lloma Llarga. El GTFS no sirve para Empalme 1: los tranvías a Fira València, por ejemplo, no aparecen en él. Por eso Empalme 1 sale del panel en vivo.
 
@@ -65,7 +67,7 @@ e1vse2 --json
  "empalme_2": {"destination": "Ll. Llarga - Terramelar", "leaves": "20:28", "minutes": 9.6, "source": "timetable"}}
 ```
 
-Los tranvías que salen antes de que te dé tiempo a llegar al andén no cuentan. Por defecto se supone 1 minuto; cámbialo con `--andando`, por ejemplo `e1vse2 --andando 2`.
+Un tranvía que el panel marca a "0 min" ya se está yendo y no cuenta. No hay nada más que ajustar: si se te escapa la lanzadera en la cara, el siguiente es seguro de Empalme 1, porque la lanzadera pasa cada 20 minutos; y si se te escapa el de Empalme 1, vuelves a preguntar.
 
 `outcome` puede ser `platform` (hay andén), `tie` (salen casi a la vez de los dos), `unknown_platform`, `no_trams` o `error`. El código de salida es 0 con andén, 1 sin respuesta clara y 3 si falta el panel de Empalme o el horario.
 
@@ -81,8 +83,8 @@ La idea es que tenga tres caras sobre el mismo motor:
 
 **0. Decisiones previas**
 
-- [ ] Confirmar en el andén que los tranvías a **Vicent Andrés Estellés** salen de Empalme 1. Por ahora la regla lo supone porque aparecen en el panel de Empalme, que nunca muestra los de Empalme 2.
-- [ ] Mirar de qué andén salen los tranvías **Beterò → Lloma Llarga** que pasan por Empalme sin empezar allí (a las 05:50 y a las 07:09 en días laborables). Hasta saberlo, la app dice "no lo sé" cuando son los siguientes.
+- [ ] Confirmar que **todos** los tranvías a **Vicent Andrés Estellés** salen de Empalme 1. Un usuario habitual lo confirma y la primera tarde de grabación también (3 de 3), pero hacen falta más días: `tools/check.py`.
+- [ ] Mirar de qué andén salen los tranvías **Beterò → Lloma Llarga** que pasan por Empalme sin empezar allí (a las 05:50 y a las 07:09 en días laborables). Lo más probable es que sea Empalme 1, porque vienen de atrás. Hasta saberlo, la app dice "no lo sé" cuando son los siguientes. `tools/check.py` lo dirá si salen en el panel de Empalme.
 - [x] El motor se escribe en Python.
 - [ ] Decidir dónde se aloja la web. El navegador probablemente no pueda llamar directamente a Metrovalencia (CORS), así que la web irá con un pequeño servidor en Python que use este mismo motor.
 
@@ -92,8 +94,8 @@ La idea es que tenga tres caras sobre el mismo motor:
 - [x] Decir `EMPALME 1` o `EMPALME 2` en la CLI (`--json` incluido).
 - [x] Ante la duda, decirlo: andén sin confirmar o dos tranvías casi a la vez desde andenes distintos.
 - [x] Tests con respuestas reales del panel guardadas, sin tocar la red.
-- [ ] Comprobar que la lanzadera cumple el horario. `tools/measure.py` graba los paneles de Empalme y La Granja: la lanzadera se ve pasar por La Granja y se puede comparar con su hora de salida.
-- [ ] Si la lanzadera se retrasa a menudo, avisar usando la lanzadera de vuelta, que sale en los paneles con destino "Empalme".
+- [ ] Comprobar que la lanzadera cumple el horario, con unos días de grabación (`tools/check.py`). La primera tarde: 3 viajes, uno con unos 3 minutos de retraso.
+- [ ] Si la lanzadera se retrasa a menudo, corregir su hora con lo que dicen los paneles en vivo (de vuelta, sale en el de Empalme; parada, el de La Granja se queda clavado).
 - [ ] Una semana de prueba en el andén, apuntando cada fallo. Grabar tomas para el vídeo durante esa semana.
 
 **2. La web**
@@ -108,9 +110,26 @@ La idea es que tenga tres caras sobre el mismo motor:
 
 **4. Lanzamiento**
 
-- [ ] Lanzamiento discreto en círculos cercanos (amigos, clase) para cazar los fallos que quedan, sobre todo si la regla de Vicent Andrés Estellés no está clara.
+- [ ] Lanzamiento discreto en círculos cercanos (amigos, clase) para cazar los fallos que quedan, sobre todo si algo de lo que hay que comprobar sigue sin estar claro.
 - [ ] Montar el vídeo con las tomas reales del andén.
 - [ ] Gran lanzamiento: vídeo y post en los grupos de la universidad, redes y comunidades de proyectos abiertos.
+
+## Comprobar las suposiciones con datos
+
+La regla da por hechas tres cosas que todavía hay que confirmar. Para eso:
+
+```sh
+python tools/measure.py   # déjalo grabando días: los paneles de Empalme y La Granja cada 30 s
+python tools/check.py     # cuando quieras: lee todo lo grabado y responde
+```
+
+`check.py` responde, con todos los días grabados:
+
+1. Si todos los tranvías a Vicent Andrés Estellés salen de Empalme 1. Uno que llega a La Granja sin haber salido antes en el panel de Empalme ha salido de Empalme 2.
+2. Qué tranvías a Lloma Llarga aparecen en el panel de Empalme: la lanzadera de vuelta, o uno de paso.
+3. Si la lanzadera cumple su horario: su llegada a La Granja frente a su hora de salida, con los retrasos listados.
+
+Las grabaciones se guardan en `data/mediciones/`, un CSV por día, y no se suben a git. Para que grabe semanas, el ordenador tiene que estar encendido. En Windows se puede lanzar al arrancar con el Programador de tareas, o dejarlo en una Raspberry Pi o un servidor barato.
 
 ## Desarrollo
 
