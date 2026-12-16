@@ -6,6 +6,7 @@
 - [Estructura](#estructura)
 - [La web en local](#la-web-en-local)
 - [Publicar la web](#publicar-la-web)
+- [CI/CD](#cicd)
 - [El horario de la lanzadera](#el-horario-de-la-lanzadera)
 - [El logo y los iconos](#el-logo-y-los-iconos)
 - [Comprobar las suposiciones con datos](#comprobar-las-suposiciones-con-datos)
@@ -63,6 +64,20 @@ vercel deploy --prod
 ```
 
 Como es una app WSGI normal, también funciona en cualquier servidor con Gunicorn, uWSGI o similar apuntando a `app:app`.
+
+## CI/CD
+
+`main` está protegida: los cambios entran por *pull request*, con el CI en verde, sin `push --force` y con un historial lineal.
+
+| Workflow | Cuándo | Qué hace |
+|---|---|---|
+| [CI](https://github.com/AIAYN-creator/E1vsE2/actions/workflows/ci.yml) | Cada *pull request* y cada `push` a `main` | Lint y tests con Python 3.10 y 3.13; construye el paquete, lo instala en un entorno limpio y comprueba que lleva el horario y los iconos |
+| Vercel | Cada `push` a `main` (y una vista previa por *pull request*) | Publica la web |
+| [Despliegue](https://github.com/AIAYN-creator/E1vsE2/actions/workflows/deploy.yml) | Cuando Vercel termina de publicar `main`, y cada mañana | Comprueba que la web publicada responde: [`tools/smoke.py`](../tools/smoke.py) |
+| [Horario de la lanzadera](https://github.com/AIAYN-creator/E1vsE2/actions/workflows/timetable.yml) | Cada lunes | Actualiza el horario y lo sube a `main` si ha cambiado |
+| [Dependabot](../.github/dependabot.yml) | Cada mes | Propone actualizar las versiones de las Actions |
+
+La comprobación de la web también se puede lanzar a mano: `python tools/smoke.py https://e1vse2.vercel.app`.
 
 ## El horario de la lanzadera
 

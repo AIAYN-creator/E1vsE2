@@ -35,6 +35,7 @@ pytest
 
 ## Pull requests
 
+- `main` está protegida: todo entra por pull request, con el CI en verde y un historial lineal (se fusiona con *rebase* o *squash*, nunca con un commit de merge).
 - Uno por cambio. Si arreglas dos cosas, mejor dos PRs.
 - Commits pequeños que se entiendan solos. El asunto dice qué cambia (`Area: what changed`) y el cuerpo explica por qué.
 - Si el cambio se ve (CLI o web), añade una captura o la salida de la terminal.
