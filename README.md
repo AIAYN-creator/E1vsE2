@@ -18,7 +18,7 @@ Todos los tranvías que suben, salgan de E1 o de E2, pasan justo después por **
 
 1. Se consulta el panel de próximos trenes de **La Granja**.
 2. Se quedan solo los tranvías que **suben** (se descartan los que van hacia Empalme o Dr. Lluch).
-3. Se descartan los que llegan a La Granja en 2 minutos o menos: esos ya han salido de Empalme, o están a punto.
+3. Se descartan los que llegan a La Granja en 3 minutos o menos: esos ya han salido de Empalme o no te da tiempo a cogerlos. El margen cubre el trayecto hasta La Granja, que en la práctica dura más de lo que dice el panel aunque el semáforo esté en verde, y el rato de bajar del metro y llegar al andén.
 4. El primero que queda decide: si va a **Lloma Llarga → Empalme 2**; si no, **→ Empalme 1**.
 5. Ante la duda, no apuesta: si el próximo va a un destino que no conoce, o salen dos a la vez de andenes distintos, lo dice.
 
@@ -52,9 +52,11 @@ e1vse2 --json
 ```
 
 ```json
-{"outcome": "platform", "platform": 2, "message": "EMPALME 2", "source": "La Granja",
+{"outcome": "platform", "platform": 2, "message": "EMPALME 2", "source": "La Granja", "margin_minutes": 3,
  "tram": {"line": "4", "destination": "Ll. Llarga - Terramelar", "wait": "6 min", "minutes_to_la_granja": 6}}
 ```
+
+Si el margen de 3 minutos no te cuadra, prueba otro con `--margen`, por ejemplo `e1vse2 --margen 4`.
 
 `outcome` puede ser `platform` (hay andén), `tie` (salen a la vez de los dos), `unknown_destination`, `no_trams` o `error`. El código de salida es 0 con andén, 1 sin respuesta clara y 3 si no se pudo leer el panel.
 
@@ -80,7 +82,7 @@ La idea es que tenga tres caras sobre el mismo motor:
 - [x] Aplicar la regla y decir `EMPALME 1` o `EMPALME 2` en la CLI (`--json` incluido).
 - [x] Ante la duda, decirlo: destino desconocido o dos tranvías a la vez desde andenes distintos.
 - [x] Tests con respuestas reales del panel guardadas, sin tocar la red.
-- [ ] Una semana de prueba en el andén, apuntando cada fallo y ajustando el margen de 2 minutos. Grabar tomas para el vídeo durante esa semana.
+- [ ] Una semana de prueba en el andén, apuntando cada fallo y ajustando el margen de 3 minutos (`--margen`). Grabar tomas para el vídeo durante esa semana.
 
 **2. La web**
 
