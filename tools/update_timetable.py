@@ -1,4 +1,4 @@
-"""Descarga el GTFS de Metrovalencia y guarda el horario de la lanzadera en timetable/.
+"""Descarga el GTFS de Metrovalencia y guarda el horario de la lanzadera en el paquete.
 
 La web lee ese archivo en vez de descargar el GTFS en cada arranque. GitHub Actions lo lanza
 cada semana (.github/workflows/timetable.yml) y sube el cambio si lo hay.
@@ -15,7 +15,7 @@ from pathlib import Path
 from e1vse2.clock import spain_now
 from e1vse2.gtfs import TimetableError, download, extract
 
-TARGET = Path(__file__).resolve().parent.parent / "timetable" / "lloma-llarga.json"
+TARGET = Path(__file__).resolve().parent.parent / "src" / "e1vse2" / "data" / "lloma-llarga.json"
 
 
 def main() -> int:

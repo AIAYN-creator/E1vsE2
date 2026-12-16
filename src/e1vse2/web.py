@@ -31,7 +31,7 @@ from e1vse2.rule import Outcome, decide
 
 PANEL_TTL = 20.0
 CACHE_CONTROL = "public, max-age=0, s-maxage=20, stale-while-revalidate=10"
-BUNDLED_TIMETABLE = Path(__file__).resolve().parents[2] / "timetable" / "lloma-llarga.json"
+BUNDLED_TIMETABLE = Path(__file__).resolve().parent / "data" / "lloma-llarga.json"
 
 
 class Panel:
@@ -50,7 +50,7 @@ class Panel:
 
 
 def load_timetable(now: datetime) -> Timetable:
-    """The timetable committed to the repository, or a downloaded one if it is missing."""
+    """The timetable shipped inside the package, or a downloaded one if it is missing."""
     path = Path(os.environ.get("E1VSE2_TIMETABLE", BUNDLED_TIMETABLE))
     if path.exists():
         return Timetable(json.loads(path.read_text(encoding="utf-8")))
