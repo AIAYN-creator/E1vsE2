@@ -21,3 +21,6 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Mediciones de measure.py
+data/
