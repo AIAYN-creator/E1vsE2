@@ -1,0 +1,29 @@
+name: Despliegue
+
+# Vercel publica cada push a main y avisa a GitHub con un estado del commit. Cuando ese estado es
+# un éxito en main, aquí se comprueba que la web publicada responde de verdad. Una vez al día se
+# repite, por si algo de fuera (Vercel, el horario) se ha roto sin que nadie haya tocado el código.
+
+on:
+  status:
+  schedule:
+    - cron: "30 5 * * *" # 06:30 en invierno, 07:30 en verano
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: >-
+      github.event_name != 'status' ||
+      (github.event.context == 'Vercel' && github.event.state == 'success' &&
+       contains(github.event.branches.*.name, 'main'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Comprobar https://e1vse2.vercel.app
+        run: python tools/smoke.py https://e1vse2.vercel.app
