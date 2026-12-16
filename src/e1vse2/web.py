@@ -111,10 +111,12 @@ class App:
 def page(payload: dict) -> str:
     """Provisional page: plain on purpose until the design is settled."""
     if payload.get("outcome") == Outcome.PLATFORM.value:
-        headline = f"E{payload['platform']}"
+        number = str(payload["platform"])
+        headline = f"Empalme {number}"
         detail = describe_first(payload)
     else:
-        headline = "?"
+        number = "?"
+        headline = "No lo sé"
         detail = payload.get("message", "")
     checked = payload.get("checked_at", "")
     return f"""<!doctype html>
@@ -123,18 +125,23 @@ def page(payload: dict) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="30">
+<meta name="theme-color" content="#000">
 <title>{html.escape(headline)} · E1vsE2</title>
 <style>
   body {{ margin: 0; min-height: 100svh; display: grid; place-items: center;
          background: #000; color: #fff; font-family: system-ui, sans-serif; text-align: center; }}
-  .platform {{ font-size: min(45vw, 14rem); font-weight: 800; line-height: 1; }}
+  .platform {{ margin: 0 0 1rem; font-weight: 800; line-height: .9; text-transform: uppercase; }}
+  .word {{ display: block; font-size: min(17vw, 6rem); letter-spacing: .02em; }}
+  .number {{ display: block; font-size: min(62vw, 20rem); }}
   p {{ margin: .5rem 1.5rem; }}
   .small {{ opacity: .6; font-size: .9rem; }}
 </style>
 </head>
 <body>
 <main>
-  <div class="platform">{html.escape(headline)}</div>
+  <h1 class="platform" aria-label="{html.escape(headline)}">
+    <span class="word">Empalme</span><span class="number">{html.escape(number)}</span>
+  </h1>
   <p>{html.escape(detail)}</p>
   <p class="small">Comprobado a las {html.escape(checked)}. Se actualiza solo.</p>
 </main>

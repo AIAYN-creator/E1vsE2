@@ -54,7 +54,8 @@ def test_the_page_shows_the_platform_big():
     status, headers, body = get(make_app(), "/")
     assert status == "200 OK"
     assert headers["Content-Type"].startswith("text/html")
-    assert '<div class="platform">E2</div>' in body
+    assert '<span class="word">Empalme</span><span class="number">2</span>' in body
+    assert "<title>Empalme 2 · E1vsE2</title>" in body
     assert "Ll. Llarga - Terramelar, sale a las 08:04" in body
 
 
@@ -65,7 +66,7 @@ def test_answers_can_be_cached_for_twenty_seconds():
 
 def test_no_clear_answer_shows_a_question_mark_and_why():
     _, _, body = get(make_app(panel=[("Nova Parada", 3)], shuttle=[8]), "/")
-    assert '<div class="platform">?</div>' in body
+    assert '<span class="number">?</span>' in body
     assert "Nova Parada" in body
 
 
