@@ -32,6 +32,17 @@ from e1vse2.rule import Outcome, decide
 PANEL_TTL = 20.0
 CACHE_CONTROL = "public, max-age=0, s-maxage=20, stale-while-revalidate=10"
 BUNDLED_TIMETABLE = Path(__file__).resolve().parent / "data" / "lloma-llarga.json"
+STATIC = Path(__file__).resolve().parent / "static"
+STATIC_TYPES = {
+    "favicon.ico": "image/x-icon",
+    "favicon.svg": "image/svg+xml",
+    "apple-touch-icon.png": "image/png",
+    "icon-512.png": "image/png",
+    "share.png": "image/png",
+}
+STATIC_CACHE = "public, max-age=86400"
+SHARE_TITLE = "Empalme 1 o 2"
+SHARE_TEXT = "De qué andén de Empalme sale el próximo tranvía a Campus, al momento."
 
 
 class Panel:
@@ -87,13 +98,23 @@ class App:
 
     def __call__(self, environ, start_response):
         path = environ.get("PATH_INFO", "/").rstrip("/") or "/"
+        name = path.lstrip("/")
+        if name in STATIC_TYPES:
+            body = (STATIC / name).read_bytes()
+            headers = [
+                ("Content-Type", STATIC_TYPES[name]),
+                ("Content-Length", str(len(body))),
+                ("Cache-Control", STATIC_CACHE),
+            ]
+            start_response("200 OK", headers)
+            return [body]
         if path == "/api/anden":
             status, payload = self.answer()
             body = json.dumps(payload).encode()
             content_type = "application/json"
         elif path == "/":
             status, payload = self.answer()
-            body = page(payload).encode()
+            body = page(payload, base_url(environ)).encode()
             content_type = "text/html; charset=utf-8"
         else:
             status, body, content_type = 404, b"No existe.", "text/plain; charset=utf-8"
@@ -108,8 +129,15 @@ class App:
         return [body]
 
 
-def page(payload: dict) -> str:
-    """Provisional page: plain on purpose until the design is settled."""
+def base_url(environ: dict) -> str:
+    """Where the page is served from, so links shared elsewhere can point back to it."""
+    scheme = environ.get("HTTP_X_FORWARDED_PROTO") or environ.get("wsgi.url_scheme", "http")
+    host = environ.get("HTTP_X_FORWARDED_HOST") or environ.get("HTTP_HOST", "localhost")
+    return f"{scheme.split(',')[0].strip()}://{host.split(',')[0].strip()}"
+
+
+def page(payload: dict, base: str = "") -> str:
+    """The page: the platform as big as the screen allows, and one line of detail."""
     if payload.get("outcome") == Outcome.PLATFORM.value:
         number = str(payload["platform"])
         headline = f"Empalme {number}"
@@ -127,6 +155,20 @@ def page(payload: dict) -> str:
 <meta http-equiv="refresh" content="30">
 <meta name="theme-color" content="#000">
 <title>{html.escape(headline)} · E1vsE2</title>
+<meta name="description" content="{SHARE_TEXT}">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{SHARE_TITLE}">
+<meta property="og:description" content="{SHARE_TEXT}">
+<meta property="og:url" content="{html.escape(base)}/">
+<meta property="og:image" content="{html.escape(base)}/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="EMPALME 1 o 2">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   body {{ margin: 0; min-height: 100svh; display: grid; place-items: center;
          background: #000; color: #fff; font-family: system-ui, sans-serif; text-align: center; }}

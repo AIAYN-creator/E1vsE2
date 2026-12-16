@@ -28,15 +28,17 @@ def make_app(panel=(("Mas del Rosari", 9),), shuttle=(4,), fetch=None, timetable
     )
 
 
-def get(app, path):
-    environ = {"PATH_INFO": path}
+def get(app, path, **extra):
+    environ = {"PATH_INFO": path, **extra}
     setup_testing_defaults(environ)
     seen = {}
 
     def start_response(status, headers):
         seen["status"], seen["headers"] = status, dict(headers)
 
-    body = b"".join(app(environ, start_response)).decode()
+    body = b"".join(app(environ, start_response))
+    if not seen["headers"]["Content-Type"].startswith("image/"):
+        body = body.decode()
     return seen["status"], seen["headers"], body
 
 
@@ -123,3 +125,39 @@ def test_the_bundled_timetable_is_there_and_readable():
     assert BUNDLED_TIMETABLE.exists()
     upcoming = load_timetable(datetime(2026, 12, 17, 8, 0)).upcoming(datetime(2026, 12, 17, 8, 0))
     assert any(d.starts_here for d in upcoming)
+
+
+def test_the_icons_and_the_share_image_are_served():
+    for name, kind in [
+        ("favicon.ico", "image/x-icon"),
+        ("favicon.svg", "image/svg+xml"),
+        ("apple-touch-icon.png", "image/png"),
+        ("icon-512.png", "image/png"),
+        ("share.png", "image/png"),
+    ]:
+        status, headers, body = get(make_app(), "/" + name)
+        assert status == "200 OK", name
+        assert headers["Content-Type"] == kind
+        assert len(body) == int(headers["Content-Length"]) > 100
+        assert "max-age=86400" in headers["Cache-Control"]
+
+
+def test_serving_a_file_never_asks_metrovalencia():
+    def broken(station_id):
+        raise AssertionError("the panel was fetched")
+
+    status, _, _ = get(make_app(fetch=broken), "/favicon.ico")
+    assert status == "200 OK"
+
+
+def test_only_known_files_are_served():
+    status, _, _ = get(make_app(), "/../pyproject.toml")
+    assert status == "404 Not Found"
+
+
+def test_the_page_carries_icons_and_a_share_preview_on_its_own_address():
+    _, _, body = get(make_app(), "/", HTTP_HOST="e1vse2.com", HTTP_X_FORWARDED_PROTO="https")
+    assert '<link rel="icon" href="/favicon.svg" type="image/svg+xml">' in body
+    assert '<meta property="og:image" content="https://e1vse2.com/share.png">' in body
+    assert '<meta property="og:title" content="Empalme 1 o 2">' in body
+    assert '<meta name="twitter:card" content="summary_large_image">' in body
