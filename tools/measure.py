@@ -52,7 +52,7 @@ def main() -> int:
         "--cada", type=int, default=30, metavar="SEG", help="segundos entre consultas (mínimo 20)"
     )
     parser.add_argument(
-        "--desde", type=int, default=6, metavar="H", help="hora a la que empieza a grabar"
+        "--desde", type=int, default=5, metavar="H", help="hora a la que empieza a grabar"
     )
     parser.add_argument(
         "--hasta", type=int, default=23, metavar="H", help="hora a la que deja de grabar"

@@ -103,7 +103,7 @@ La web enlaza cada icono con una huella de su contenido (`?v=…`), así que los
 La regla da por hechas algunas cosas que todavía hay que confirmar (están en la [hoja de ruta](roadmap.md#0-decisiones-previas)). Para eso se graban los paneles de Empalme y La Granja:
 
 ```sh
-python tools/measure.py   # déjalo grabando días: los dos paneles cada 30 s, de 6 a 23 h
+python tools/measure.py   # déjalo grabando días: los dos paneles cada 30 s, de 5 a 23 h
 python tools/check.py     # cuando quieras: lee todo lo grabado y responde
 ```
 
