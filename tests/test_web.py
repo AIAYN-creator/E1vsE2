@@ -179,3 +179,10 @@ def test_a_versioned_url_still_serves_the_file():
     status, headers, _ = get(make_app(), "/favicon.svg", QUERY_STRING="v=0123456789")
     assert status == "200 OK"
     assert headers["Content-Type"] == "image/svg+xml"
+
+
+def test_the_page_follows_the_system_colour_scheme():
+    _, _, body = get(make_app(), "/")
+    assert "@media (prefers-color-scheme: light)" in body
+    assert '<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">' in body
+    assert '<meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">' in body

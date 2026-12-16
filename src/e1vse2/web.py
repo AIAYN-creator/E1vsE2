@@ -166,7 +166,9 @@ def page(payload: dict, base: str = "") -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="30">
-<meta name="theme-color" content="#000">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">
 <title>{html.escape(headline)} · E1vsE2</title>
 <meta name="description" content="{SHARE_TEXT}">
 <link rel="icon" href="{versioned("favicon.ico")}" sizes="48x48">
@@ -183,8 +185,11 @@ def page(payload: dict, base: str = "") -> str:
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
 <style>
+  :root {{ --bg: #000; --fg: #fff; }}
+  @media (prefers-color-scheme: light) {{ :root {{ --bg: #fff; --fg: #000; }} }}
   body {{ margin: 0; min-height: 100svh; display: grid; place-items: center;
-         background: #000; color: #fff; font-family: system-ui, sans-serif; text-align: center; }}
+         background: var(--bg); color: var(--fg);
+         font-family: system-ui, sans-serif; text-align: center; }}
   .platform {{ margin: 0 0 1rem; font-weight: 800; line-height: .9; text-transform: uppercase; }}
   .word {{ display: block; font-size: min(17vw, 6rem); letter-spacing: .02em; }}
   .number {{ display: block; font-size: min(62vw, 20rem); }}
