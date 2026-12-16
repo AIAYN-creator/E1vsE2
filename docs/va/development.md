@@ -103,7 +103,7 @@ La web enllaça cada icona amb una empremta del seu contingut (`?v=…`), així 
 La regla dona per fetes algunes coses que encara cal confirmar (estan al [full de ruta](roadmap.md#0-decisions-prèvies)). Per a això es graven els panells d'Empalme i La Granja:
 
 ```sh
-python tools/measure.py   # deixa'l gravant dies: els dos panells cada 30 s, de 6 a 23 h
+python tools/measure.py   # deixa'l gravant dies: els dos panells cada 30 s, de 5 a 23 h
 python tools/check.py     # quan vulgues: llig tot el que s'ha gravat i respon
 ```
 
