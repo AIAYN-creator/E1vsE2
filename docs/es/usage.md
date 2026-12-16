@@ -1,6 +1,6 @@
 # Uso
 
-[← Volver al README](../README.md)
+[← Volver al README](../../README.md) · **Castellano** · [Valencià](../va/usage.md) · [English](../en/usage.md)
 
 - [La web](#la-web)
 - [La línea de comandos](#la-línea-de-comandos)
@@ -69,4 +69,4 @@ La respuesta se guarda en caché 20 segundos: no hace falta pedirla más a menud
 | `no_trams` | No lo sé | No hay ningún tranvía hacia Campus en la próxima hora |
 | `error` | Lo que ha fallado | No hay panel o no hay horario |
 
-Cada tranvía (`first`, `empalme_1`, `empalme_2`) indica su destino, la hora de salida de Empalme (`leaves`), los minutos que faltan y de dónde sale el dato: `panel` (en vivo) o `timetable` (horario). Las razones de cada caso están en [Cómo funciona](como-funciona.md#cuándo-dice-no-lo-sé).
+Cada tranvía (`first`, `empalme_1`, `empalme_2`) indica su destino, la hora de salida de Empalme (`leaves`), los minutos que faltan y de dónde sale el dato: `panel` (en vivo) o `timetable` (horario). Las razones de cada caso están en [Cómo funciona](how-it-works.md#cuándo-dice-no-lo-sé).

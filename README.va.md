@@ -42,7 +42,7 @@ Compara quan ix d'Empalme el pròxim tramvia de cada andana i et diu el primer a
 - **Empalme 2**, amb l'horari oficial de la llançadora, que comença el recorregut a Empalme i ix a la seua hora.
 - Davant del dubte, no aposta: diu «no ho sé» o «qualsevol et val».
 
-Els detalls, a [Com funciona](docs/como-funciona.md) (en castellà).
+Els detalls, a [Com funciona](docs/va/how-it-works.md).
 
 ## Ús
 
@@ -56,24 +56,22 @@ e1vse2          # EMPALME 2
 e1vse2 --json   # la resposta completa, per a scripts i agents d'IA
 ```
 
-També hi ha una API JSON a [`/api/anden`](https://e1vse2.vercel.app/api/anden). Tot, a [Ús](docs/uso.md) (en castellà).
+També hi ha una API JSON a [`/api/anden`](https://e1vse2.vercel.app/api/anden). Tot, a [Ús](docs/va/usage.md).
 
 ## Estat
 
-En proves: la web i la CLI funcionen, i s'estan comprovant a l'andana. El que falta, al [full de ruta](docs/roadmap.md).
+En proves: la web i la CLI funcionen, i s'estan comprovant a l'andana. El que falta, al [full de ruta](docs/va/roadmap.md).
 
 ## Documentació
 
-La documentació detallada està en castellà.
-
 | | |
 |---|---|
-| [Com funciona](docs/como-funciona.md) | La regla, les fonts de dades i quan diu «no ho sé» |
-| [Ús](docs/uso.md) | La web, la CLI, l'API JSON i el significat de cada resposta |
-| [Desenvolupament](docs/desarrollo.md) | Entorn, estructura, publicació, horari, icones i gravacions |
-| [Full de ruta](docs/roadmap.md) | Què està fet i què falta fins al llançament |
-| [Contribuir](CONTRIBUTING.md) | Com proposar canvis |
-| [Seguretat](SECURITY.md) | Com avisar d'un problema de seguretat |
+| [Com funciona](docs/va/how-it-works.md) | La regla, les fonts de dades i quan diu «no ho sé» |
+| [Ús](docs/va/usage.md) | La web, la CLI, l'API JSON i el significat de cada resposta |
+| [Desenvolupament](docs/va/development.md) | Entorn, estructura, publicació, horari, icones i gravacions |
+| [Full de ruta](docs/va/roadmap.md) | Què està fet i què falta fins al llançament |
+| [Contribuir](docs/va/contributing.md) | Com proposar canvis |
+| [Seguretat](docs/va/security.md) | Com avisar d'un problema de seguretat |
 
 ## Avís
 

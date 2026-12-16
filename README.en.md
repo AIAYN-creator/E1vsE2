@@ -42,7 +42,7 @@ It compares when the next tram leaves Empalme from each platform and tells you t
 - **Empalme 2**, from the official shuttle timetable: the shuttle starts its run at Empalme, so it leaves on time.
 - When in doubt, it doesn't guess: it says "I don't know" or "either will do".
 
-The details are in [How it works](docs/como-funciona.md) (in Spanish).
+The details are in [How it works](docs/en/how-it-works.md).
 
 ## Usage
 
@@ -56,24 +56,22 @@ e1vse2          # EMPALME 2
 e1vse2 --json   # the full answer, for scripts and AI agents
 ```
 
-There is also a JSON API at [`/api/anden`](https://e1vse2.vercel.app/api/anden). Everything is in [Usage](docs/uso.md) (in Spanish).
+There is also a JSON API at [`/api/anden`](https://e1vse2.vercel.app/api/anden). Everything is in [Usage](docs/en/usage.md).
 
 ## Status
 
-In testing: the web and the CLI work and are being checked on the platform. What's left is in the [roadmap](docs/roadmap.md).
+In testing: the web and the CLI work and are being checked on the platform. What's left is in the [roadmap](docs/en/roadmap.md).
 
 ## Documentation
 
-The detailed documentation is in Spanish.
-
 | | |
 |---|---|
-| [How it works](docs/como-funciona.md) | The rule, the data sources, and when it says "I don't know" |
-| [Usage](docs/uso.md) | The web, the CLI, the JSON API, and what each answer means |
-| [Development](docs/desarrollo.md) | Setup, layout, deployment, timetable, icons, and recordings |
-| [Roadmap](docs/roadmap.md) | What's done and what's left before launch |
-| [Contributing](CONTRIBUTING.md) | How to propose changes |
-| [Security](SECURITY.md) | How to report a security issue |
+| [How it works](docs/en/how-it-works.md) | The rule, the data sources, and when it says "I don't know" |
+| [Usage](docs/en/usage.md) | The web, the CLI, the JSON API, and what each answer means |
+| [Development](docs/en/development.md) | Setup, layout, deployment, timetable, icons, and recordings |
+| [Roadmap](docs/en/roadmap.md) | What's done and what's left before launch |
+| [Contributing](docs/en/contributing.md) | How to propose changes |
+| [Security](docs/en/security.md) | How to report a security issue |
 
 ## Disclaimer
 

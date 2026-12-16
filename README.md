@@ -42,7 +42,7 @@ Compara cuándo sale de Empalme el próximo tranvía de cada andén y te dice el
 - **Empalme 2**, con el horario oficial de la lanzadera, que empieza su recorrido en Empalme y sale a su hora.
 - Ante la duda, no apuesta: dice «no lo sé» o «cualquiera te vale».
 
-Los detalles, en [Cómo funciona](docs/como-funciona.md).
+Los detalles, en [Cómo funciona](docs/es/how-it-works.md).
 
 ## Uso
 
@@ -56,20 +56,20 @@ e1vse2          # EMPALME 2
 e1vse2 --json   # la respuesta completa, para scripts y agentes de IA
 ```
 
-También hay una API JSON en [`/api/anden`](https://e1vse2.vercel.app/api/anden). Todo, en [Uso](docs/uso.md).
+También hay una API JSON en [`/api/anden`](https://e1vse2.vercel.app/api/anden). Todo, en [Uso](docs/es/usage.md).
 
 ## Estado
 
-En pruebas: la web y la CLI funcionan, y se están comprobando en el andén. Lo que falta, en la [hoja de ruta](docs/roadmap.md).
+En pruebas: la web y la CLI funcionan, y se están comprobando en el andén. Lo que falta, en la [hoja de ruta](docs/es/roadmap.md).
 
 ## Documentación
 
 | | |
 |---|---|
-| [Cómo funciona](docs/como-funciona.md) | La regla, las fuentes de datos y cuándo dice «no lo sé» |
-| [Uso](docs/uso.md) | La web, la CLI, la API JSON y el significado de cada respuesta |
-| [Desarrollo](docs/desarrollo.md) | Entorno, estructura, publicación, horario, iconos y grabaciones |
-| [Hoja de ruta](docs/roadmap.md) | Qué está hecho y qué falta hasta el lanzamiento |
+| [Cómo funciona](docs/es/how-it-works.md) | La regla, las fuentes de datos y cuándo dice «no lo sé» |
+| [Uso](docs/es/usage.md) | La web, la CLI, la API JSON y el significado de cada respuesta |
+| [Desarrollo](docs/es/development.md) | Entorno, estructura, publicación, horario, iconos y grabaciones |
+| [Hoja de ruta](docs/es/roadmap.md) | Qué está hecho y qué falta hasta el lanzamiento |
 | [Contribuir](CONTRIBUTING.md) | Cómo proponer cambios |
 | [Seguridad](SECURITY.md) | Cómo avisar de un problema de seguridad |
 
