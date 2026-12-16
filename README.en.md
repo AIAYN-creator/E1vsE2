@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">Castellano</a> · <a href="README.va.md">Valencià</a> · <strong>English</strong>
+  <a href="https://github.com/AIAYN-creator/E1vsE2">Castellano</a> · <a href="README.va.md">Valencià</a> · <strong>English</strong>
 </p>
 
 ---
