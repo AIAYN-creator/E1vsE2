@@ -48,7 +48,7 @@ def message(verdict: Verdict) -> str:
             f"No lo sé: el próximo va a «{verdict.first.destination}» "
             "y todavía no sé de qué andén sale."
         )
-    return "No lo sé: no veo ningún tranvía hacia Campus en los próximos minutos."
+    return "No lo sé: no veo ningún tranvía hacia Campus en la próxima hora."
 
 
 def describe(candidate: Candidate | None, now: datetime) -> dict | None:

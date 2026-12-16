@@ -99,9 +99,40 @@ def test_an_unknown_destination_on_the_panel_is_not_a_guess():
     assert verdict.first.destination == "Nova Parada"
 
 
-def test_beyond_the_horizon_there_is_no_answer():
+def test_a_shuttle_beyond_what_the_panel_can_vouch_for_is_no_answer():
+    # With nothing on the panel, an Empalme 1 tram could still leave before it unseen.
     assert decide([], [shuttle(16)], NOW).outcome is Outcome.NO_TRAMS
     assert decide([], [], NOW).outcome is Outcome.NO_TRAMS
+
+
+def test_late_at_night_a_tram_twenty_minutes_away_is_still_an_answer():
+    # 22:45, 16 December 2026: the last shuttle had gone and the next tram to Campus was
+    # 22 minutes away, but the answer was "No lo sé" because it only looked 15 minutes ahead.
+    panel = [
+        tram("Torrent Avinguda", 7, line="2"),
+        tram("Dr. Lluch", 9),
+        tram("Vicent Andrés Estellés", 22),
+        tram("Dr. Lluch", 41),
+    ]
+    verdict = decide(panel, [], NOW)
+    assert verdict.platform == 1
+    assert verdict.first.destination == "Vicent Andrés Estellés"
+
+
+def test_a_shuttle_counts_as_far_as_the_panel_reaches():
+    # The panel shows trams up to 41 minutes ahead, so a shuttle in 30 is known to be first.
+    panel = [tram("Torrent Avinguda", 5, line="1"), tram("Dr. Lluch", 41)]
+    assert decide(panel, [shuttle(30)], NOW).platform == 2
+
+
+def test_a_shuttle_past_the_panel_is_not_trusted_over_an_unseen_tram():
+    # By day the panel reaches about 20 minutes: a shuttle at 25 is past what it can vouch for.
+    panel = [tram("Torrent Avinguda", 4, line="1"), tram("Dr. Lluch", 20)]
+    assert decide(panel, [shuttle(25)], NOW).outcome is Outcome.NO_TRAMS
+
+
+def test_nothing_is_answered_past_an_hour():
+    assert decide([tram("Mas del Rosari", 61)], [], NOW).outcome is Outcome.NO_TRAMS
 
 
 def test_with_the_panel_empty_the_shuttle_can_still_decide():

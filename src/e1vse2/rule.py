@@ -30,9 +30,15 @@ WALK = 1
 out. There is no point tuning it further. Miss Empalme 2 by a hair and the next tram is Empalme 1,
 since the shuttle only runs every twenty minutes; miss Empalme 1 and you just ask again."""
 
-HORIZON = 15
-"""How far ahead an answer is given. The Empalme panel only sees about twenty minutes ahead, so
-past this an Empalme 1 tram could be missing from it and the comparison would be unfair."""
+HORIZON = 60
+"""How far ahead an answer is given. Late in the evening trams to Campus are twenty minutes or more
+apart, so a shorter look ahead would find none and say nothing useful."""
+
+PANEL_REACH = 15
+"""How far ahead the Empalme panel is trusted to list every Empalme 1 tram, at the least. It shows
+about eight trams of all lines: some twenty minutes by day, longer at night. A timetabled shuttle
+counts only up to the furthest tram the panel shows, or this, whichever is later; past it an
+Empalme 1 tram could leave first without being on the panel yet."""
 
 TIE = timedelta(minutes=1)
 """Departures from different platforms closer than this are too close to call. The panel counts
@@ -114,10 +120,14 @@ def decide(
     walk: int = WALK,
 ) -> Verdict:
     """The platform to wait at, from Empalme's panel and the shuttle timetable."""
+    empalme = list(empalme)
+    shown = [a.minutes for a in empalme if a.minutes is not None]
+    panel_reach = now + timedelta(minutes=max([PANEL_REACH, *shown]))
     reachable = [
         c
         for c in candidates(empalme, lloma_llarga, now)
         if now + timedelta(minutes=walk) <= c.leaves <= now + timedelta(minutes=HORIZON)
+        and (c.source == "panel" or c.leaves <= panel_reach)
     ]
     first_1 = next((c for c in reachable if c.platform == 1), None)
     first_2 = next((c for c in reachable if c.platform == 2), None)
