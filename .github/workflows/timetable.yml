@@ -1,5 +1,8 @@
 name: Horario de la lanzadera
 
+# main está protegida, así que el horario nuevo entra como cualquier otro cambio: en un pull
+# request que pasa el CI y se fusiona solo cuando está en verde.
+
 on:
   schedule:
     - cron: "0 4 * * 1" # lunes a las 04:00 UTC
@@ -7,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+  actions: write
 
 jobs:
   update:
@@ -18,14 +23,23 @@ jobs:
           python-version: "3.13"
       - run: pip install -e .
       - run: python tools/update_timetable.py
-      - name: Subir el horario si ha cambiado
+      - name: Proponer el horario nuevo si ha cambiado
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/e1vse2/data/lloma-llarga.json
-          if git diff --cached --quiet -- src/e1vse2/data/; then
+          if git diff --quiet -- src/e1vse2/data/; then
             echo "Sin cambios."
             exit 0
           fi
-          git commit -m "Timetable: weekly refresh from Metrovalencia's GTFS"
-          git push
+          branch="timetable/$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "Timetable: weekly refresh from Metrovalencia's GTFS"
+          git push --force -u origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Timetable: weekly refresh from Metrovalencia's GTFS" \
+            --body "Horario de la lanzadera actualizado desde el GTFS de Metrovalencia por el workflow semanal. Se fusiona solo cuando el CI está en verde."
+          # A pull request opened with this token does not start other workflows by itself.
+          gh workflow run ci.yml --ref "$branch"
+          gh pr merge "$branch" --auto --rebase --delete-branch

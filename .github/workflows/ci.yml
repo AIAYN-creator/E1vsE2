@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # lo lanza el workflow del horario en su pull request
 
 permissions:
   contents: read
