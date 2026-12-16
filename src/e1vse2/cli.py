@@ -15,7 +15,7 @@ from datetime import datetime
 from e1vse2 import __version__, gtfs, metro
 from e1vse2.gtfs import Timetable, TimetableError
 from e1vse2.metro import Arrival, PanelError
-from e1vse2.rule import WALK, Candidate, Outcome, Verdict, decide
+from e1vse2.rule import Candidate, Outcome, Verdict, decide
 
 EXIT_PLATFORM = 0
 EXIT_NO_ANSWER = 1
@@ -32,14 +32,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--json", action="store_true", help="responde en JSON, para scripts y agentes"
-    )
-    parser.add_argument(
-        "--andando",
-        type=int,
-        default=WALK,
-        metavar="MIN",
-        help="minutos que tardas hasta el andén del tranvía; los que salen antes ya no cuentan "
-        f"(por defecto, {WALK})",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
@@ -69,12 +61,11 @@ def describe(candidate: Candidate | None, now: datetime) -> dict | None:
     }
 
 
-def as_json(verdict: Verdict, now: datetime, walk: int) -> dict:
+def as_json(verdict: Verdict, now: datetime) -> dict:
     return {
         "outcome": verdict.outcome.value,
         "platform": verdict.platform,
         "message": message(verdict),
-        "walk_minutes": walk,
         "first": describe(verdict.first, now),
         "empalme_1": describe(verdict.empalme_1, now),
         "empalme_2": describe(verdict.empalme_2, now),
@@ -107,9 +98,9 @@ def main(
     except TimetableError as error:
         return fail(args, f"No tengo el horario de la lanzadera de Lloma Llarga: {error}")
 
-    verdict = decide(empalme, shuttle, now, walk=args.andando)
+    verdict = decide(empalme, shuttle, now)
     if args.json:
-        print(json.dumps(as_json(verdict, now, args.andando)))
+        print(json.dumps(as_json(verdict, now)))
     else:
         print(message(verdict))
     return EXIT_PLATFORM if verdict.outcome is Outcome.PLATFORM else EXIT_NO_ANSWER

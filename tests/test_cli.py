@@ -67,14 +67,11 @@ def test_json_carries_both_platforms(capsys):
     }
     assert answer["empalme_2"]["leaves"] == "08:08"
     assert answer["empalme_2"]["source"] == "timetable"
-    assert answer["walk_minutes"] == 1
 
 
-def test_the_walk_flag_reaches_the_rule(capsys):
-    assert run(["--andando", "4", "--json"], panel=[("Mas del Rosari", 3)], shuttle=[8]) == 0
-    answer = json.loads(capsys.readouterr().out)
-    assert answer["platform"] == 2
-    assert answer["walk_minutes"] == 4
+def test_a_tram_already_pulling_out_does_not_count(capsys):
+    assert run([], panel=[("Mas del Rosari", 0)], shuttle=[5]) == 0
+    assert capsys.readouterr().out == "EMPALME 2\n"
 
 
 def test_an_unknown_platform_says_it_does_not_know(capsys):

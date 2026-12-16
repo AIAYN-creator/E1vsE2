@@ -24,7 +24,9 @@ from e1vse2.metro import Arrival
 LINE = "4"
 
 WALK = 1
-"""Minutes from where you check the answer to the tram platform. Trams leaving sooner are gone."""
+"""Trams leaving sooner than this are gone: a tram the panel shows at "0 min" is already pulling
+out. There is no point tuning it further. Miss Empalme 2 by a hair and the next tram is Empalme 1,
+since the shuttle only runs every twenty minutes; miss Empalme 1 and you just ask again."""
 
 HORIZON = 15
 """How far ahead an answer is given. The Empalme panel only sees about twenty minutes ahead, so
