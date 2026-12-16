@@ -20,6 +20,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/AIAYN-creator/E1vsE2" alt="Licencia MIT"></a>
 </p>
 
+<p align="center">
+  <strong>Castellano</strong> · <a href="README.va.md">Valencià</a> · <a href="README.en.md">English</a>
+</p>
+
 ---
 
 <p align="center">
