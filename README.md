@@ -85,7 +85,9 @@ Es una app WSGI con la librería estándar, así que funciona igual en un portá
 
 1. Crea una cuenta en Vercel con tu GitHub.
 2. *Add New → Project*, e importa este repositorio.
-3. *Deploy*. No hace falta configurar nada: Vercel lee el punto de entrada de `pyproject.toml` (`[tool.vercel]`).
+3. *Deploy*. No hace falta configurar nada: Vercel encuentra la app en `app.py`, en la raíz.
+
+O desde la terminal, con la [Vercel CLI](https://vercel.com/docs/cli): `vercel login` y `vercel deploy --prod`.
 
 Cada `push` a `main` vuelve a publicarla, y eso incluye la actualización semanal del horario.
 
@@ -124,7 +126,7 @@ La idea es que tenga tres caras sobre el mismo motor:
 
 - [x] Backend y página provisional: `/` con el andén en grande y `/api/anden` con el JSON. Sin JavaScript; se recarga sola cada 30 s.
 - [ ] El diseño de verdad, a partir de referencias reales (señalética de Metrovalencia, webs que gusten y que no).
-- [ ] Desplegarla en Vercel (`e1vse2.vercel.app`).
+- [x] Desplegarla en Vercel: https://e1vse2.vercel.app
 - [ ] Comprar `e1vse2.com` antes de imprimir ningún QR, y apuntarlo a la web.
 - [ ] En febrero, mudarla a un servidor propio (Ubuntu Server) con su propia IP, sin pasar por Cloudflare. Comprobar antes que el operador da IP pública (sin CGNAT).
 
