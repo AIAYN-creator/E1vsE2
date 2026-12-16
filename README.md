@@ -2,7 +2,7 @@
 
 **¿Empalme 1 o Empalme 2?** Te dice a qué andén ir en Empalme para subir hacia Campus (Burjassot) en Metrovalencia.
 
-> 🚧 **En desarrollo.** El repositorio tiene la estructura, pero el motor todavía no consulta los tranvías. Ver el [Plan](#plan).
+> 🚧 **En pruebas.** La CLI ya funciona, pero la regla aún no se ha probado en el andén. Ver el [Plan](#plan).
 
 ## El problema
 
@@ -18,8 +18,9 @@ Todos los tranvías que suben, salgan de E1 o de E2, pasan justo después por **
 
 1. Se consulta el panel de próximos trenes de **La Granja**.
 2. Se quedan solo los tranvías que **suben** (se descartan los que van hacia Empalme o Dr. Lluch).
-3. Se descartan los que llegan a La Granja en 0-1 min: esos ya han salido de Empalme.
+3. Se descartan los que llegan a La Granja en 2 minutos o menos: esos ya han salido de Empalme, o están a punto.
 4. El primero que queda decide: si va a **Lloma Llarga → Empalme 2**; si no, **→ Empalme 1**.
+5. Ante la duda, no apuesta: si el próximo va a un destino que no conoce, o salen dos a la vez de andenes distintos, lo dice.
 
 ```
 → EMPALME 2
@@ -35,12 +36,27 @@ Si algún día FGV pone un luminoso en Empalme 2 y lo publica en su web, se leer
 
 ## Uso
 
-Cuando el motor esté listo:
-
 ```sh
 pip install git+https://github.com/AIAYN-creator/E1vsE2
 e1vse2
 ```
+
+```
+EMPALME 2
+```
+
+Para scripts y agentes de IA, `--json`:
+
+```sh
+e1vse2 --json
+```
+
+```json
+{"outcome": "platform", "platform": 2, "message": "EMPALME 2", "source": "La Granja",
+ "tram": {"line": "4", "destination": "Ll. Llarga - Terramelar", "wait": "6 min", "minutes_to_la_granja": 6}}
+```
+
+`outcome` puede ser `platform` (hay andén), `tie` (salen a la vez de los dos), `unknown_destination`, `no_trams` o `error`. El código de salida es 0 con andén, 1 sin respuesta clara y 3 si no se pudo leer el panel.
 
 La idea es que tenga tres caras sobre el mismo motor:
 
@@ -52,18 +68,19 @@ La idea es que tenga tres caras sobre el mismo motor:
 
 - [x] Licencia, estructura del paquete, tests y CI
 
-**0. Antes de escribir el motor**
+**0. Decisiones previas**
 
-- [ ] Confirmar en el andén si los tranvías a **Vicent Andrés Estellés** también salen de Empalme 2. En la web no aparecen en el panel de Empalme, igual que los de Lloma Llarga. Esto decide la regla.
-- [ ] Decidir dónde se aloja la web. Si el navegador no puede llamar directamente a Metrovalencia (CORS), hará falta un pequeño servidor intermedio, y eso puede hacer que convenga escribir el motor en JavaScript en vez de Python.
+- [ ] Confirmar en el andén que los tranvías a **Vicent Andrés Estellés** salen de Empalme 1. Por ahora la regla lo supone porque aparecen en el panel de Empalme, que nunca muestra los de Empalme 2.
+- [x] El motor se escribe en Python.
+- [ ] Decidir dónde se aloja la web. El navegador probablemente no pueda llamar directamente a Metrovalencia (CORS), así que la web irá con un pequeño servidor en Python que use este mismo motor.
 
 **1. Que funcione**
 
-- [ ] Leer el panel de La Granja y quedarse con los tranvías que suben.
-- [ ] Aplicar la regla y decir `EMPALME 1` o `EMPALME 2` en la CLI (`--json` incluido).
-- [ ] Ante la duda, decirlo: si el próximo tranvía tiene un destino que la regla no conoce, la respuesta es "no lo sé", no una apuesta.
-- [ ] Tests con respuestas reales del panel guardadas, sin tocar la red.
-- [ ] Una semana de prueba en el andén, apuntando cada fallo. Grabar tomas para el vídeo durante esa semana.
+- [x] Leer el panel de La Granja y quedarse con los tranvías que suben.
+- [x] Aplicar la regla y decir `EMPALME 1` o `EMPALME 2` en la CLI (`--json` incluido).
+- [x] Ante la duda, decirlo: destino desconocido o dos tranvías a la vez desde andenes distintos.
+- [x] Tests con respuestas reales del panel guardadas, sin tocar la red.
+- [ ] Una semana de prueba en el andén, apuntando cada fallo y ajustando el margen de 2 minutos. Grabar tomas para el vídeo durante esa semana.
 
 **2. La web**
 
