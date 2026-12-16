@@ -52,19 +52,24 @@ def svg() -> str:
     )
 
 
-def logo(size: int, rounded: bool = True) -> Image.Image:
-    """The logo at any size, drawn 4x larger and scaled down for clean edges."""
+def logo(size: int, rounded: bool = True, light: bool = False) -> Image.Image:
+    """The logo at any size, drawn 4x larger and scaled down for clean edges.
+
+    light swaps black and white, for places shown in light mode such as GitHub's README.
+    """
+    swap = {WHITE: BLACK, BLACK: WHITE} if light else {WHITE: WHITE, BLACK: BLACK}
     big = size * 4
     unit = big / GRID
     image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     if rounded:
-        draw.rounded_rectangle((0, 0, big - 1, big - 1), radius=CORNER * unit, fill="#000")
+        box = (0, 0, big - 1, big - 1)
+        draw.rounded_rectangle(box, radius=CORNER * unit, fill=swap[BLACK])
     else:
-        draw.rectangle((0, 0, big, big), fill="#000")
+        draw.rectangle((0, 0, big, big), fill=swap[BLACK])
     for colour, x0, y0, x1, y1, r in TRAM:
         box = (x0 * unit, y0 * unit, x1 * unit - 1, y1 * unit - 1)
-        draw.rounded_rectangle(box, radius=r * unit, fill=colour)
+        draw.rounded_rectangle(box, radius=r * unit, fill=swap[colour])
     return image.resize((size, size), Image.LANCZOS)
 
 
@@ -108,6 +113,7 @@ def main() -> None:
     # iOS rounds the corners itself and shows transparent ones as black anyway.
     logo(180, rounded=False).convert("RGB").save(STATIC / "apple-touch-icon.png", optimize=True)
     logo(512).save(STATIC / "icon-512.png", optimize=True)
+    logo(512, light=True).save(STATIC / "icon-512-light.png", optimize=True)
     share_image(args.font).save(STATIC / "share.png", optimize=True)
     for path in sorted(STATIC.iterdir()):
         print(f"{path.name:22} {path.stat().st_size:>7} bytes")
