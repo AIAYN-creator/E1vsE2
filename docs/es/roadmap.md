@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-[← Volver al README](../README.md)
+[← Volver al README](../../README.md) · **Castellano** · [Valencià](../va/roadmap.md) · [English](../en/roadmap.md)
 
 - [0. Decisiones previas](#0-decisiones-previas)
 - [1. Que funcione](#1-que-funcione)
@@ -16,7 +16,7 @@
 - [ ] Confirmar que **todos** los tranvías a **Vicent Andrés Estellés** salen de Empalme 1. Un usuario habitual lo confirma, y la primera tarde de grabación también (3 de 3), pero hacen falta más días.
 - [ ] Ver de qué andén salen los tranvías **Beterò → Lloma Llarga** que pasan por Empalme sin empezar allí (a las 05:50 y a las 07:09 en días laborables). Lo más probable es que sea Empalme 1, porque vienen de atrás. Hasta saberlo, la app dice «no lo sé» cuando son los siguientes.
 
-Las dos se comprueban con [`tools/check.py`](desarrollo.md#comprobar-las-suposiciones-con-datos).
+Las dos se comprueban con [`tools/check.py`](development.md#comprobar-las-suposiciones-con-datos).
 
 ## 1. Que funcione
 
@@ -31,7 +31,7 @@ Las dos se comprueban con [`tools/check.py`](desarrollo.md#comprobar-las-suposic
 
 ## 2. La web
 
-- [x] `/` con el andén en grande y [`/api/anden`](uso.md#la-api-json) con el JSON. Sin JavaScript; se recarga sola cada 30 s.
+- [x] `/` con el andén en grande y [`/api/anden`](usage.md#la-api-json) con el JSON. Sin JavaScript; se recarga sola cada 30 s.
 - [x] Diseño para móvil, en modo claro y oscuro.
 - [x] Logo, favicons e imagen para compartir.
 - [x] Publicada en Vercel: <https://e1vse2.vercel.app>

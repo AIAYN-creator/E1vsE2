@@ -1,0 +1,55 @@
+# Full de ruta
+
+[← Tornar al README](../../README.va.md) · [Castellano](../es/roadmap.md) · **Valencià** · [English](../en/roadmap.md)
+
+- [0. Decisions prèvies](#0-decisions-prèvies)
+- [1. Que funcione](#1-que-funcione)
+- [2. La web](#2-la-web)
+- [3. Els QR](#3-els-qr)
+- [4. Llançament](#4-llançament)
+- [Més avant](#més-avant)
+
+## 0. Decisions prèvies
+
+- [x] El motor s'escriu en Python, sense dependències.
+- [x] La web s'allotja a Vercel fins al febrer de 2027 i després en un servidor propi. Cal un servidor perquè el navegador no pot llegir el panell de Metrovalencia (les seues capçaleres CORS estan mal), i en Python és el mateix motor de la CLI. Cloudflare es descarta perquè LaLiga bloqueja les seues IP durant els partits.
+- [ ] Confirmar que **tots** els tramvies a **Vicent Andrés Estellés** ixen d'Empalme 1. Un usuari habitual ho confirma, i la primera vesprada de gravació també (3 de 3), però calen més dies.
+- [ ] Veure de quina andana ixen els tramvies **Beterò → Lloma Llarga** que passen per Empalme sense començar-hi (a les 05:50 i a les 07:09 en dies feiners). El més probable és que siga Empalme 1, perquè venen de darrere. Fins a saber-ho, l'app diu «no ho sé» quan són els següents.
+
+Les dues es comproven amb [`tools/check.py`](development.md#comprovar-les-suposicions-amb-dades).
+
+## 1. Que funcione
+
+- [x] Empalme 1 des del panell en directe; Empalme 2 des de l'horari oficial de la llançadora.
+- [x] `EMPALME 1` o `EMPALME 2` a la CLI, amb eixida JSON.
+- [x] Davant del dubte, dir-ho: andana sense confirmar, o dos tramvies quasi alhora des d'andanes diferents.
+- [x] Tests amb respostes reals del panell guardades, sense tocar la xarxa.
+- [x] Respondre també de nit, quan els tramvies passen cada 20 minuts o més.
+- [ ] Comprovar amb uns quants dies de gravació que la llançadora complix l'horari. La primera vesprada: 3 viatges, un amb uns 3 minuts de retard.
+- [ ] Si la llançadora es retarda sovint, corregir-ne l'hora amb els panells en directe (de tornada ix al d'Empalme; parada, el de La Granja es queda clavat).
+- [ ] Una setmana de prova a l'andana, apuntant cada fallada i gravant preses per al vídeo.
+
+## 2. La web
+
+- [x] `/` amb l'andana en gran i [`/api/anden`](usage.md#lapi-json) amb el JSON. Sense JavaScript; es recarrega sola cada 30 s.
+- [x] Disseny per a mòbil, en mode clar i fosc.
+- [x] Logo, favicons i imatge per a compartir.
+- [x] Publicada a Vercel: <https://e1vse2.vercel.app>
+- [ ] Comprar `e1vse2.com` abans d'imprimir cap QR, i apuntar-lo a la web.
+- [ ] Al febrer de 2027, mudar-la a un servidor propi (Ubuntu Server) amb la seua pròpia IP, sense passar per Cloudflare. Abans, comprovar que l'operador dona IP pública (sense CGNAT).
+
+## 3. Els QR
+
+- [ ] Que apunten a una ruta del domini propi (com `e1vse2.com/qr`), per a poder redirigir-la si algun dia canvia la web. Mai a `vercel.app`.
+- [ ] Decidir on posar-los: cartells a la universitat, grups de classe o, amb permís, FGV o la universitat. Sense permís, res apegat a l'estació.
+
+## 4. Llançament
+
+- [ ] Llançament discret en cercles pròxims (amics, classe) per a caçar les fallades que queden.
+- [ ] Muntar el vídeo amb les preses reals de l'andana.
+- [ ] Gran llançament: vídeo i publicació als grups de la universitat, xarxes i comunitats de projectes oberts.
+
+## Més avant
+
+- Un servidor MCP perquè un assistent d'IA responga «vaig a E1 o a E2?».
+- Si FGV posa un lluminós a Empalme 2 i el publica a la seua web, llegir-lo directament. L'eina continuarà sent útil, perquè des d'Empalme 1 no es veu el lluminós d'Empalme 2.

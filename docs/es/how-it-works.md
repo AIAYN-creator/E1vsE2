@@ -1,6 +1,6 @@
 # Cómo funciona
 
-[← Volver al README](../README.md)
+[← Volver al README](../../README.md) · **Castellano** · [Valencià](../va/how-it-works.md) · [English](../en/how-it-works.md)
 
 - [El problema](#el-problema)
 - [La regla](#la-regla)
@@ -31,7 +31,7 @@ E2: Lloma Llarga, sale a las 20:28    (horario)
 - Mira hasta una hora por delante, porque de noche los tranvías a Campus pasan cada 20 minutos o más.
 - La lanzadera del horario solo cuenta hasta donde llega el panel en ese momento (unos 20 minutos de día y más de 40 de noche). Más allá, un tranvía de Empalme 1 podría salir antes sin estar todavía en el panel.
 
-El código está en [`src/e1vse2/rule.py`](../src/e1vse2/rule.py).
+El código está en [`src/e1vse2/rule.py`](../../src/e1vse2/rule.py).
 
 ## Las fuentes de datos
 
@@ -40,16 +40,16 @@ El código está en [`src/e1vse2/rule.py`](../src/e1vse2/rule.py).
 | **Empalme 1** | El panel de «próximos trenes» de Empalme, en tiempo real | Muestra cada tranvía de Empalme 1 hasta que sale |
 | **Empalme 2** | El [horario oficial en GTFS](https://www.metrovalencia.es/google_transit_feed/google_transit.zip) de la lanzadera de Lloma Llarga | La lanzadera **empieza** su recorrido en Empalme, así que no arrastra retrasos y sale a su hora |
 
-El panel es el mismo que usa la web de Metrovalencia. No hay una API pública: se lee la respuesta que su web pide a su propio servidor ([`src/e1vse2/metro.py`](../src/e1vse2/metro.py)). Un navegador no puede pedirla directamente porque las cabeceras CORS de Metrovalencia están mal formadas, así que la web necesita su propio servidor.
+El panel es el mismo que usa la web de Metrovalencia. No hay una API pública: se lee la respuesta que su web pide a su propio servidor ([`src/e1vse2/metro.py`](../../src/e1vse2/metro.py)). Un navegador no puede pedirla directamente porque las cabeceras CORS de Metrovalencia están mal formadas, así que la web necesita su propio servidor.
 
-El horario se extrae del GTFS ([`src/e1vse2/gtfs.py`](../src/e1vse2/gtfs.py)). La web lo lleva dentro del paquete y GitHub Actions lo actualiza cada semana. La CLI lo descarga y lo guarda en la caché del usuario (unos 12 KB) durante una semana.
+El horario se extrae del GTFS ([`src/e1vse2/gtfs.py`](../../src/e1vse2/gtfs.py)). La web lo lleva dentro del paquete y GitHub Actions lo actualiza cada semana. La CLI lo descarga y lo guarda en la caché del usuario (unos 12 KB) durante una semana.
 
 ## Lo que sabemos de los datos
 
 - **La lanzadera en el panel.** El panel de Empalme la muestra mientras vuelve de Lloma Llarga, de unos 14 a 8 minutos antes de su salida, y deja de mostrarla cuando espera en Empalme 2. Por eso, si un tranvía a Lloma Llarga del panel coincide con una salida del horario, se reconoce como la lanzadera.
 - **El horario.** En un día laborable la lanzadera sale de Empalme a las **:08, :28 y :48**, de 06:22 a 22:33. Los fines de semana, cada 30 minutos.
 - **Lo que el GTFS no sabe.** Empalme es una sola parada: no separa los dos andenes. La lanzadera se reconoce porque sus viajes empiezan en Empalme y acaban en Lloma Llarga. Algunos tranvías de Empalme 1, como los de Fira València, no aparecen en el GTFS; por eso Empalme 1 sale del panel en vivo.
-- **Lo que falta por confirmar** está en la [hoja de ruta](roadmap.md#0-decisiones-previas) y se comprueba con las [grabaciones de los paneles](desarrollo.md#comprobar-las-suposiciones-con-datos).
+- **Lo que falta por confirmar** está en la [hoja de ruta](roadmap.md#0-decisiones-previas) y se comprueba con las [grabaciones de los paneles](development.md#comprobar-las-suposiciones-con-datos).
 
 ## Cuándo dice «no lo sé»
 
