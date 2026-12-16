@@ -42,10 +42,17 @@ def test_other_lines_are_ignored():
     assert verdict.platform == 1
 
 
-@pytest.mark.parametrize("minutes", [0, 1, 2])
+@pytest.mark.parametrize("minutes", [0, 1, 2, 3])
 def test_a_tram_about_to_reach_la_granja_has_already_left_empalme(minutes):
     verdict = decide([tram("Ll. Llarga - Terramelar", minutes), tram("Mas del Rosari", 8)])
     assert verdict.platform == 1
+
+
+def test_the_margin_can_be_changed():
+    trams = [tram("Ll. Llarga - Terramelar", 4), tram("Mas del Rosari", 8)]
+    assert decide(trams).platform == 2
+    assert decide(trams, margin=4).platform == 1
+    assert decide(trams, margin=0).platform == 2
 
 
 def test_an_unknown_destination_is_not_a_guess():

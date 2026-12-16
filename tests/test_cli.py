@@ -91,3 +91,11 @@ def test_json_is_plain_ascii_so_any_console_passes_it_on_intact(capsys):
     out = capsys.readouterr().out
     assert out.isascii()
     assert json.loads(out)["tram"]["destination"] == "Fira València"
+
+
+def test_the_margin_flag_reaches_the_rule(capsys):
+    fetch = panel(("Ll. Llarga - Terramelar", 4), ("Mas del Rosari", 8))
+    assert main(["--margen", "4", "--json"], fetch=fetch) == 0
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["platform"] == 1
+    assert answer["margin_minutes"] == 4

@@ -19,8 +19,13 @@ from e1vse2.metro import Arrival
 
 LINE = "4"
 
-MISSED_WITHIN = 2
-"""A tram due at La Granja within this many minutes has already left Empalme, or is about to."""
+MISSED_WITHIN = 3
+"""A tram due at La Granja within this many minutes is treated as gone.
+
+It covers two things: the run from Empalme to La Granja, which the panel puts at one or two
+minutes but takes longer in practice, even with the traffic light green; and getting off the
+metro and onto the tram platform. The test week is where this number gets settled.
+"""
 
 
 def name_key(name: str) -> str:
@@ -59,15 +64,18 @@ class Verdict:
     tram: Arrival | None = None
 
 
-def decide(la_granja: Iterable[Arrival]) -> Verdict:
-    """The platform to wait at in Empalme, from the arrivals on La Granja's panel."""
+def decide(la_granja: Iterable[Arrival], margin: int = MISSED_WITHIN) -> Verdict:
+    """The platform to wait at in Empalme, from the arrivals on La Granja's panel.
+
+    Trams due at La Granja within `margin` minutes are treated as already gone.
+    """
     heading_up = [
         tram
         for tram in la_granja
         if tram.line == LINE and name_key(tram.destination) not in HEADING_DOWN
     ]
     catchable = sorted(
-        (t for t in heading_up if t.minutes is not None and t.minutes > MISSED_WITHIN),
+        (t for t in heading_up if t.minutes is not None and t.minutes > margin),
         key=lambda t: t.minutes,
     )
     if not catchable:

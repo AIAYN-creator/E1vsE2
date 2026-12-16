@@ -12,7 +12,7 @@ from collections.abc import Callable
 
 from e1vse2 import __version__, metro
 from e1vse2.metro import Arrival, PanelError
-from e1vse2.rule import Outcome, Verdict, decide
+from e1vse2.rule import MISSED_WITHIN, Outcome, Verdict, decide
 
 EXIT_PLATFORM = 0
 EXIT_NO_ANSWER = 1
@@ -28,6 +28,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--json", action="store_true", help="responde en JSON, para scripts y agentes"
+    )
+    parser.add_argument(
+        "--margen",
+        type=int,
+        default=MISSED_WITHIN,
+        metavar="MIN",
+        help="da por perdidos los tranvías que llegan a La Granja en MIN minutos o menos "
+        f"(por defecto, {MISSED_WITHIN})",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
@@ -46,13 +54,14 @@ def message(verdict: Verdict) -> str:
     return "No lo sé: el panel no muestra ningún tranvía hacia Campus que te dé tiempo a coger."
 
 
-def as_json(verdict: Verdict) -> dict:
+def as_json(verdict: Verdict, margin: int) -> dict:
     tram = verdict.tram
     return {
         "outcome": verdict.outcome.value,
         "platform": verdict.platform,
         "message": message(verdict),
         "source": "La Granja",
+        "margin_minutes": margin,
         "tram": None
         if tram is None
         else {
@@ -76,9 +85,9 @@ def main(argv: list[str] | None = None, fetch: Fetch = metro.fetch) -> int:
             print(f"No he podido leer el panel de Metrovalencia: {error}", file=sys.stderr)
         return EXIT_PANEL_ERROR
 
-    verdict = decide(arrivals)
+    verdict = decide(arrivals, margin=args.margen)
     if args.json:
-        print(json.dumps(as_json(verdict)))
+        print(json.dumps(as_json(verdict, args.margen)))
     else:
         print(message(verdict))
     return EXIT_PLATFORM if verdict.outcome is Outcome.PLATFORM else EXIT_NO_ANSWER
