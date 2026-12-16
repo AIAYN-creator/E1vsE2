@@ -1,8 +1,10 @@
 # Seguridad
 
+**Castellano** · [Valencià](docs/va/security.md) · [English](docs/en/security.md)
+
 ## Cómo avisar de un problema
 
-**No abras un issue público.** Usa el aviso privado de GitHub: pestaña **Security → Report a vulnerability** de este repositorio.
+**No abras un issue público.** Usa el aviso privado de GitHub: pestaña **Security → [Report a vulnerability](https://github.com/AIAYN-creator/E1vsE2/security/advisories/new)** de este repositorio.
 
 Cuenta qué has encontrado, cómo reproducirlo y qué impacto crees que tiene. Intentaré responder en una semana. Este es un proyecto personal sin equipo detrás, así que ten un poco de paciencia.
 
@@ -10,7 +12,7 @@ Cuenta qué has encontrado, cómo reproducirlo y qué impacto crees que tiene. I
 
 - Código de este repositorio que pueda ejecutar algo no previsto, filtrar datos o tumbar el servicio.
 - Formas de que la herramienta dé una respuesta falsa a propósito (por ejemplo, manipulando lo que lee del panel).
-- En la web y el QR, cuando existan: cualquier forma de redirigir a la gente a otra página.
+- En la [web](https://e1vse2.vercel.app) y los QR: cualquier forma de redirigir a la gente a otra página.
 
 ## Qué no entra
 

@@ -1,5 +1,7 @@
 # Cómo colaborar
 
+**Castellano** · [Valencià](docs/va/contributing.md) · [English](docs/en/contributing.md)
+
 ¡Gracias por querer echar una mano! Si sufres Empalme cada mañana, tu experiencia ya vale: un issue que diga "hoy me ha mandado a E1 y el primero ha salido de E2" es una contribución útil.
 
 ## Antes de empezar
