@@ -71,6 +71,28 @@ Un tranvía que el panel marca a "0 min" ya se está yendo y no cuenta. No hay n
 
 `outcome` puede ser `platform` (hay andén), `tie` (salen casi a la vez de los dos), `unknown_platform`, `no_trams` o `error`. El código de salida es 0 con andén, 1 sin respuesta clara y 3 si falta el panel de Empalme o el horario.
 
+### La web
+
+```sh
+python -m e1vse2.web
+```
+
+Abre http://localhost:8000. La misma respuesta está en JSON en `/api/anden`, con el formato de `--json` más la hora de la comprobación.
+
+Es una app WSGI con la librería estándar, así que funciona igual en un portátil, en Vercel o en un servidor propio. Metrovalencia se consulta como mucho una vez cada 20 s, y las respuestas llevan `s-maxage=20` para que una CDN delante sirva a todos los demás desde su caché.
+
+**Publicarla en Vercel** (gratis, plan Hobby):
+
+1. Crea una cuenta en Vercel con tu GitHub.
+2. *Add New → Project*, e importa este repositorio.
+3. *Deploy*. No hace falta configurar nada: Vercel lee el punto de entrada de `pyproject.toml` (`[tool.vercel]`).
+
+Cada `push` a `main` vuelve a publicarla, y eso incluye la actualización semanal del horario.
+
+**El horario** viaja dentro del paquete (`src/e1vse2/data/lloma-llarga.json`). Lo actualiza cada lunes el workflow *Horario de la lanzadera* de GitHub Actions, que se puede lanzar también a mano. En local: `python tools/update_timetable.py`.
+
+### Las tres caras
+
 La idea es que tenga tres caras sobre el mismo motor:
 
 - **CLI**, para la terminal, scripts y agentes de IA (con salida JSON).
@@ -86,7 +108,7 @@ La idea es que tenga tres caras sobre el mismo motor:
 - [ ] Confirmar que **todos** los tranvías a **Vicent Andrés Estellés** salen de Empalme 1. Un usuario habitual lo confirma y la primera tarde de grabación también (3 de 3), pero hacen falta más días: `tools/check.py`.
 - [ ] Mirar de qué andén salen los tranvías **Beterò → Lloma Llarga** que pasan por Empalme sin empezar allí (a las 05:50 y a las 07:09 en días laborables). Lo más probable es que sea Empalme 1, porque vienen de atrás. Hasta saberlo, la app dice "no lo sé" cuando son los siguientes. `tools/check.py` lo dirá si salen en el panel de Empalme.
 - [x] El motor se escribe en Python.
-- [ ] Decidir dónde se aloja la web. El navegador probablemente no pueda llamar directamente a Metrovalencia (CORS), así que la web irá con un pequeño servidor en Python que use este mismo motor.
+- [x] Dónde se aloja la web: en Vercel hasta febrero y después en un servidor propio. El navegador no puede leer el panel de Metrovalencia (sus cabeceras CORS están mal), así que hace falta un backend, y en Python es el mismo motor de la CLI. Cloudflare se descarta porque LaLiga bloquea sus IPs durante los partidos.
 
 **1. Que funcione**
 
@@ -100,8 +122,11 @@ La idea es que tenga tres caras sobre el mismo motor:
 
 **2. La web**
 
-- [ ] Una sola pantalla con el andén en grande, que cargue rápido con mala cobertura.
-- [ ] Desplegarla en un dominio propio y definitivo (por ejemplo, `e1vse2.com`).
+- [x] Backend y página provisional: `/` con el andén en grande y `/api/anden` con el JSON. Sin JavaScript; se recarga sola cada 30 s.
+- [ ] El diseño de verdad, a partir de referencias reales (señalética de Metrovalencia, webs que gusten y que no).
+- [ ] Desplegarla en Vercel (`e1vse2.vercel.app`).
+- [ ] Comprar `e1vse2.com` antes de imprimir ningún QR, y apuntarlo a la web.
+- [ ] En febrero, mudarla a un servidor propio (Ubuntu Server) con su propia IP, sin pasar por Cloudflare. Comprobar antes que el operador da IP pública (sin CGNAT).
 
 **3. Los QR**
 
