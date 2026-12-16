@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import datetime, timedelta
 from wsgiref.util import setup_testing_defaults
 
@@ -157,7 +158,24 @@ def test_only_known_files_are_served():
 
 def test_the_page_carries_icons_and_a_share_preview_on_its_own_address():
     _, _, body = get(make_app(), "/", HTTP_HOST="e1vse2.com", HTTP_X_FORWARDED_PROTO="https")
-    assert '<link rel="icon" href="/favicon.svg" type="image/svg+xml">' in body
-    assert '<meta property="og:image" content="https://e1vse2.com/share.png">' in body
+    assert re.search(r'<link rel="icon" href="/favicon.svg\?v=[0-9a-f]{10}" type="image/svg', body)
+    assert re.search(r'<meta property="og:image" content="https://e1vse2.com/share.png\?v=', body)
     assert '<meta property="og:title" content="Empalme 1 o 2">' in body
     assert '<meta name="twitter:card" content="summary_large_image">' in body
+
+
+def test_icon_urls_change_when_the_drawing_changes(tmp_path, monkeypatch):
+    from e1vse2 import web
+
+    (tmp_path / "favicon.svg").write_text("<svg>a</svg>")
+    monkeypatch.setattr(web, "STATIC", tmp_path)
+    first = web.versioned("favicon.svg")
+    assert first == web.versioned("favicon.svg")
+    (tmp_path / "favicon.svg").write_text("<svg>b</svg>")
+    assert web.versioned("favicon.svg") != first
+
+
+def test_a_versioned_url_still_serves_the_file():
+    status, headers, _ = get(make_app(), "/favicon.svg", QUERY_STRING="v=0123456789")
+    assert status == "200 OK"
+    assert headers["Content-Type"] == "image/svg+xml"

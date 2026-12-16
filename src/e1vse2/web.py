@@ -12,6 +12,7 @@ carry s-maxage so a CDN in front can serve everyone else from its cache.
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import os
@@ -41,6 +42,18 @@ STATIC_TYPES = {
     "share.png": "image/png",
 }
 STATIC_CACHE = "public, max-age=86400"
+
+
+def versioned(name: str) -> str:
+    """The file's URL with a fingerprint of its contents, so a new drawing is a new URL.
+
+    Browsers keep favicons long after they change; a different URL is the only reliable way
+    to make them fetch the new one.
+    """
+    digest = hashlib.sha256((STATIC / name).read_bytes()).hexdigest()[:10]
+    return f"/{name}?v={digest}"
+
+
 SHARE_TITLE = "Empalme 1 o 2"
 SHARE_TEXT = "De qué andén de Empalme sale el próximo tranvía a Campus, al momento."
 
@@ -156,14 +169,14 @@ def page(payload: dict, base: str = "") -> str:
 <meta name="theme-color" content="#000">
 <title>{html.escape(headline)} · E1vsE2</title>
 <meta name="description" content="{SHARE_TEXT}">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="{versioned("favicon.ico")}" sizes="48x48">
+<link rel="icon" href="{versioned("favicon.svg")}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{versioned("apple-touch-icon.png")}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{SHARE_TITLE}">
 <meta property="og:description" content="{SHARE_TEXT}">
 <meta property="og:url" content="{html.escape(base)}/">
-<meta property="og:image" content="{html.escape(base)}/share.png">
+<meta property="og:image" content="{html.escape(base)}{versioned("share.png")}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="EMPALME 1 o 2">
