@@ -13,8 +13,8 @@
 
 - [x] The engine is written in Python, with no dependencies.
 - [x] The web is hosted on Vercel until February 2027 and then on a server of our own. A server is needed because a browser can't read Metrovalencia's panel (its CORS headers are broken), and in Python it is the same engine as the CLI. Cloudflare is ruled out because LaLiga blocks its IPs during football matches.
-- [ ] Confirm that **every** tram to **Vicent Andrés Estellés** leaves from Empalme 1. A regular rider confirms it, and so did the first evening of recordings (3 out of 3), but more days are needed.
-- [ ] Find out which platform the **Beterò → Lloma Llarga** trams leave from: they pass through Empalme without starting there (at 05:50 and 07:09 on weekdays). Most likely Empalme 1, since they come from further back. Until then, the app says "I don't know" when they are next.
+- [ ] Confirm that **every** tram to **Vicent Andrés Estellés** leaves from Empalme 1. A regular rider confirms it, and so did the first four days of recordings (80 out of 80), but it is worth keeping an eye on.
+- [ ] Find out which platform the **Beterò → Lloma Llarga** trams leave from: they pass through Empalme without starting there (at 05:50 and 07:09 on weekdays; one was also seen at 05:48 on a Saturday). The recordings confirm they run, but not the platform. Most likely Empalme 1, since they come from further back. Until then, the app says "I don't know" when they are next.
 
 Both are checked with [`tools/check.py`](development.md#checking-the-assumptions-with-data).
 
@@ -25,7 +25,7 @@ Both are checked with [`tools/check.py`](development.md#checking-the-assumptions
 - [x] When in doubt, say so: an unconfirmed platform, or two trams at almost the same time from different platforms.
 - [x] Tests against saved real panel responses, never touching the network.
 - [x] Answer at night too, when trams run every 20 minutes or more.
-- [ ] Check with a few days of recordings that the shuttle keeps to its timetable. The first evening: 3 runs, one about 3 minutes late.
+- [ ] Check with a few days of recordings that the shuttle keeps to its timetable. Four days: 75 runs, 4 of them 5 to 7 minutes late, at no fixed time. In every one, La Granja's panel stuck at "2 min" while the shuttle was still at Empalme.
 - [ ] If the shuttle is often late, correct its time from the live panels (on its way back it shows on Empalme's; when it stops, La Granja's gets stuck).
 - [ ] A test week on the platform, noting every miss and filming shots for the video.
 
@@ -51,5 +51,6 @@ Both are checked with [`tools/check.py`](development.md#checking-the-assumptions
 
 ## Later
 
+- Publish the recordings every month, as files on a GitHub release, so anyone can study punctuality without recording for weeks. Kept out of the git history, which would otherwise grow without end.
 - An MCP server so an AI assistant can answer "should I go to E1 or E2?".
 - If FGV puts a display at Empalme 2 and publishes it on its website, read it directly. The tool will still be useful, since the Empalme 2 display can't be seen from Empalme 1.
