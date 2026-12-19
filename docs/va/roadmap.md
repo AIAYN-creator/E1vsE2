@@ -13,8 +13,8 @@
 
 - [x] El motor s'escriu en Python, sense dependències.
 - [x] La web s'allotja a Vercel fins al febrer de 2027 i després en un servidor propi. Cal un servidor perquè el navegador no pot llegir el panell de Metrovalencia (les seues capçaleres CORS estan mal), i en Python és el mateix motor de la CLI. Cloudflare es descarta perquè LaLiga bloqueja les seues IP durant els partits.
-- [ ] Confirmar que **tots** els tramvies a **Vicent Andrés Estellés** ixen d'Empalme 1. Un usuari habitual ho confirma, i la primera vesprada de gravació també (3 de 3), però calen més dies.
-- [ ] Veure de quina andana ixen els tramvies **Beterò → Lloma Llarga** que passen per Empalme sense començar-hi (a les 05:50 i a les 07:09 en dies feiners). El més probable és que siga Empalme 1, perquè venen de darrere. Fins a saber-ho, l'app diu «no ho sé» quan són els següents.
+- [ ] Confirmar que **tots** els tramvies a **Vicent Andrés Estellés** ixen d'Empalme 1. Un usuari habitual ho confirma, i els quatre primers dies de gravació també (80 de 80), però convé continuar mirant-ho.
+- [ ] Veure de quina andana ixen els tramvies **Beterò → Lloma Llarga** que passen per Empalme sense començar-hi (a les 05:50 i a les 07:09 en dies feiners; també se'n va veure un a les 05:48 un dissabte). Les gravacions confirmen que passen, però no l'andana. El més probable és que siga Empalme 1, perquè venen de darrere. Fins a saber-ho, l'app diu «no ho sé» quan són els següents.
 
 Les dues es comproven amb [`tools/check.py`](development.md#comprovar-les-suposicions-amb-dades).
 
@@ -25,7 +25,7 @@ Les dues es comproven amb [`tools/check.py`](development.md#comprovar-les-suposi
 - [x] Davant del dubte, dir-ho: andana sense confirmar, o dos tramvies quasi alhora des d'andanes diferents.
 - [x] Tests amb respostes reals del panell guardades, sense tocar la xarxa.
 - [x] Respondre també de nit, quan els tramvies passen cada 20 minuts o més.
-- [ ] Comprovar amb uns quants dies de gravació que la llançadora complix l'horari. La primera vesprada: 3 viatges, un amb uns 3 minuts de retard.
+- [ ] Comprovar amb uns quants dies de gravació que la llançadora complix l'horari. Quatre dies: 75 viatges, 4 amb 5 a 7 minuts de retard, sense una hora fixa. En tots, el panell de La Granja es va quedar clavat en «2 min» mentre la llançadora continuava a Empalme.
 - [ ] Si la llançadora es retarda sovint, corregir-ne l'hora amb els panells en directe (de tornada ix al d'Empalme; parada, el de La Granja es queda clavat).
 - [ ] Una setmana de prova a l'andana, apuntant cada fallada i gravant preses per al vídeo.
 
@@ -51,5 +51,6 @@ Les dues es comproven amb [`tools/check.py`](development.md#comprovar-les-suposi
 
 ## Més avant
 
+- Publicar les gravacions cada mes, com a fitxers d'una *release* de GitHub, perquè qualsevol puga estudiar la puntualitat sense gravar setmanes. Fora de l'historial de git, que no pare de créixer.
 - Un servidor MCP perquè un assistent d'IA responga «vaig a E1 o a E2?».
 - Si FGV posa un lluminós a Empalme 2 i el publica a la seua web, llegir-lo directament. L'eina continuarà sent útil, perquè des d'Empalme 1 no es veu el lluminós d'Empalme 2.

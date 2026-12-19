@@ -13,8 +13,8 @@
 
 - [x] El motor se escribe en Python, sin dependencias.
 - [x] La web se aloja en Vercel hasta febrero de 2027 y después en un servidor propio. Hace falta un servidor porque el navegador no puede leer el panel de Metrovalencia (sus cabeceras CORS están mal), y en Python es el mismo motor de la CLI. Cloudflare se descarta porque LaLiga bloquea sus IP durante los partidos.
-- [ ] Confirmar que **todos** los tranvías a **Vicent Andrés Estellés** salen de Empalme 1. Un usuario habitual lo confirma, y la primera tarde de grabación también (3 de 3), pero hacen falta más días.
-- [ ] Ver de qué andén salen los tranvías **Beterò → Lloma Llarga** que pasan por Empalme sin empezar allí (a las 05:50 y a las 07:09 en días laborables). Lo más probable es que sea Empalme 1, porque vienen de atrás. Hasta saberlo, la app dice «no lo sé» cuando son los siguientes.
+- [ ] Confirmar que **todos** los tranvías a **Vicent Andrés Estellés** salen de Empalme 1. Un usuario habitual lo confirma, y los cuatro primeros días de grabación también (80 de 80), pero conviene seguir mirándolo.
+- [ ] Ver de qué andén salen los tranvías **Beterò → Lloma Llarga** que pasan por Empalme sin empezar allí (a las 05:50 y a las 07:09 en días laborables; también se vio uno a las 05:48 un sábado). Las grabaciones confirman que pasan, pero no el andén. Lo más probable es que sea Empalme 1, porque vienen de atrás. Hasta saberlo, la app dice «no lo sé» cuando son los siguientes.
 
 Las dos se comprueban con [`tools/check.py`](development.md#comprobar-las-suposiciones-con-datos).
 
@@ -25,7 +25,7 @@ Las dos se comprueban con [`tools/check.py`](development.md#comprobar-las-suposi
 - [x] Ante la duda, decirlo: andén sin confirmar, o dos tranvías casi a la vez desde andenes distintos.
 - [x] Tests con respuestas reales del panel guardadas, sin tocar la red.
 - [x] Responder también de noche, cuando los tranvías pasan cada 20 minutos o más.
-- [ ] Comprobar con unos días de grabación que la lanzadera cumple el horario. La primera tarde: 3 viajes, uno con unos 3 minutos de retraso.
+- [ ] Comprobar con unos días de grabación que la lanzadera cumple el horario. Cuatro días: 75 viajes, 4 con 5 a 7 minutos de retraso, sin una hora fija. En todos, el panel de La Granja se quedó clavado en «2 min» mientras la lanzadera seguía en Empalme.
 - [ ] Si la lanzadera se retrasa a menudo, corregir su hora con los paneles en vivo (de vuelta sale en el de Empalme; parada, el de La Granja se queda clavado).
 - [ ] Una semana de prueba en el andén, apuntando cada fallo y grabando tomas para el vídeo.
 
@@ -51,5 +51,6 @@ Las dos se comprueban con [`tools/check.py`](development.md#comprobar-las-suposi
 
 ## Más adelante
 
+- Publicar las grabaciones cada mes, como archivos de una *release* de GitHub, para que cualquiera pueda estudiar la puntualidad sin grabar semanas. Fuera del historial de git, que no pare de crecer.
 - Un servidor MCP para que un asistente de IA responda «¿voy a E1 o a E2?».
 - Si FGV pone un luminoso en Empalme 2 y lo publica en su web, leerlo directamente. La herramienta seguirá siendo útil, porque desde Empalme 1 no se ve el luminoso de Empalme 2.
