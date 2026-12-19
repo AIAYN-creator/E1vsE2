@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from e1vse2.evidence import (
     VICENT_ANDRES_ESTELLES,
     Sighting,
+    at_la_granja,
     events,
     left_from,
     lloma_llarga_on_empalme,
@@ -64,6 +65,31 @@ def test_without_recordings_of_empalme_it_cannot_tell():
 def test_two_trams_twenty_minutes_apart_are_judged_separately():
     trams = [(ESTELLES, 16 * MIN, True, 2 * MIN), (ESTELLES, 36 * MIN, False, 2 * MIN)]
     assert verdicts(recorded(trams, until=50 * MIN)) == ["empalme_1", "empalme_2"]
+
+
+def test_a_tram_standing_at_la_granja_counts_from_when_it_got_there():
+    sightings = recorded([(ESTELLES, 20 * MIN, True, 2 * MIN)])
+    # It reached La Granja at 22 min and stood there, still listed at 0 min, until 27.
+    t = START + 22 * MIN + POLL
+    while t <= START + 27 * MIN:
+        sightings.append(Sighting(t, LA_GRANJA, "4", ESTELLES, 0))
+        t += POLL
+    assert verdicts(sightings) == ["empalme_1"]
+
+
+def test_a_tram_listed_again_while_standing_at_la_granja_is_counted_once():
+    sightings = recorded([(ESTELLES, 20 * MIN, True, 2 * MIN)])
+    # It got to La Granja at 22 min, dropped off the panel, and was listed again at 0 min.
+    again = START + 26 * MIN
+    sightings += [Sighting(again, LA_GRANJA, "4", ESTELLES, 0),
+                  Sighting(again + POLL, LA_GRANJA, "4", ESTELLES, 0)]  # fmt: skip
+    assert verdicts(sightings) == ["empalme_1"]
+
+
+def test_a_tram_seen_coming_soon_after_another_is_a_tram_of_its_own():
+    trams = [(ESTELLES, 16 * MIN, True, 2 * MIN), (ESTELLES, 19 * MIN, True, 2 * MIN)]
+    arrivals = at_la_granja(events(recorded(trams)), VICENT_ANDRES_ESTELLES)
+    assert [a.reached - START for a in arrivals] == [17.5 * MIN, 20.5 * MIN]
 
 
 class Timetable:

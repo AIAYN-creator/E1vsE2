@@ -33,6 +33,9 @@ SAME_TRAM_DRIFT = timedelta(minutes=3)
 MAX_POLL_GAP = timedelta(minutes=2)
 RUN = (timedelta(minutes=-1), timedelta(minutes=6))
 """How long after leaving Empalme a tram can reach La Granja, generously."""
+REAPPEARED = timedelta(minutes=5)
+"""A tram first listed at 0 or 1 min this soon after another got to the station is that same
+tram, dropped from the panel for a while and listed again while it stands there."""
 
 
 @dataclass(frozen=True)
@@ -67,6 +70,13 @@ class Event:
     def when(self) -> datetime:
         """When the panel last expected it."""
         return self.last.expected
+
+    @property
+    def reached(self) -> datetime:
+        """When it got there: the first time the panel had it at its final count. A tram can stand
+        at 0 min for several minutes, and when it would place it that much later."""
+        first = next(s for s in self.sightings if s.minutes <= self.last.minutes)
+        return first.expected
 
     @property
     def complete(self) -> bool:
@@ -134,10 +144,22 @@ class Finding:
 
 
 def at_la_granja(found: Sequence[Event], key: str) -> list[Event]:
-    return [
-        e for e in found if e.station == LA_GRANJA and e.key == key and e.last.line == LINE
-        and e.complete
-    ]  # fmt: skip
+    """Trams to this destination that got to La Granja, each once."""
+    arrivals = sorted(
+        (e for e in found if e.station == LA_GRANJA and e.key == key and e.last.line == LINE
+         and e.complete),
+        key=lambda e: e.reached,
+    )  # fmt: skip
+    kept: list[Event] = []
+    for event in arrivals:
+        if (
+            kept
+            and event.sightings[0].minutes <= 1
+            and event.reached - kept[-1].reached <= REAPPEARED
+        ):
+            continue
+        kept.append(event)
+    return kept
 
 
 def left_from(found: Sequence[Event], sightings: Sequence[Sighting], key: str) -> list[Finding]:
@@ -147,7 +169,7 @@ def left_from(found: Sequence[Event], sightings: Sequence[Sighting], key: str) -
     on_empalme = [e.when for e in found if e.station == EMPALME and e.key == key]
     results = []
     for arrival in at_la_granja(found, key):
-        reached = arrival.when
+        reached = arrival.reached
         if any(RUN[0] <= reached - left <= RUN[1] for left in on_empalme):
             verdict = "empalme_1"
         elif covered(sightings, EMPALME, reached - RUN[1] - timedelta(minutes=5), reached):
@@ -188,7 +210,7 @@ def shuttle_runs(found: Sequence[Event], timetable: Timetable) -> list[ShuttleRu
     runs = []
     window = timedelta(minutes=15)
     for arrival in at_la_granja(found, LLOMA_LLARGA):
-        reached = arrival.when
+        reached = arrival.reached
         before = [
             d for d in timetable.upcoming(reached - window, horizon=window) if d.at <= reached
         ]
