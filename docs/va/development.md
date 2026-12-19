@@ -113,4 +113,13 @@ python tools/check.py     # quan vulgues: llig tot el que s'ha gravat i respon
 2. **Quins tramvies a Lloma Llarga apareixen al panell d'Empalme:** la llançadora de tornada, o un de pas.
 3. **Si la llançadora complix l'horari:** la seua arribada a La Granja davant de la seua hora d'eixida, amb els retards llistats.
 
-Les gravacions es guarden a `data/mediciones/`, un CSV per dia, i no es pugen a git. Per a gravar setmanes seguides, l'ordinador ha d'estar encés: en Windows es pot llançar en arrancar amb el Programador de tasques, o deixar-lo en un servidor.
+Les gravacions es guarden a `data/mediciones/`, un CSV per dia, i no es pugen a git.
+
+Per a gravar setmanes seguides, el millor és que la gravadora no depenga d'una terminal oberta. En Windows, este script la deixa com a tasca programada: arranca en iniciar sessió, sense finestra, i es torna a llançar cada 10 minuts si s'ha parat (si ja està gravant, no n'obri una altra):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\install_recorder.ps1           # instal·lar o actualitzar
+powershell -ExecutionPolicy Bypass -File tools\install_recorder.ps1 -Quitar   # parar-la i esborrar-la
+```
+
+Només grava amb l'ordinador encés i amb internet: si se suspén o es queda sense connexió, el buit es nota en `check.py` com «sin datos suficientes».

@@ -113,4 +113,13 @@ python tools/check.py     # cuando quieras: lee todo lo grabado y responde
 2. **Qué tranvías a Lloma Llarga aparecen en el panel de Empalme:** la lanzadera de vuelta, o uno de paso.
 3. **Si la lanzadera cumple su horario:** su llegada a La Granja frente a su hora de salida, con los retrasos listados.
 
-Las grabaciones se guardan en `data/mediciones/`, un CSV por día, y no se suben a git. Para grabar semanas seguidas, el ordenador tiene que estar encendido: en Windows se puede lanzar al arrancar con el Programador de tareas, o dejarlo en un servidor.
+Las grabaciones se guardan en `data/mediciones/`, un CSV por día, y no se suben a git.
+
+Para grabar semanas seguidas, lo mejor es que el grabador no dependa de una terminal abierta. En Windows, este script lo deja como tarea programada: arranca al iniciar sesión, sin ventana, y se vuelve a lanzar cada 10 minutos si se ha parado (si ya está grabando, no abre otro):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\install_recorder.ps1           # instalar o actualizar
+powershell -ExecutionPolicy Bypass -File tools\install_recorder.ps1 -Quitar   # pararlo y borrarlo
+```
+
+Solo graba con el ordenador encendido y con internet: si se suspende o se queda sin conexión, el hueco se nota en `check.py` como «sin datos suficientes».

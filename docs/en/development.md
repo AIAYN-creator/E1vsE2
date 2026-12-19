@@ -113,4 +113,13 @@ python tools/check.py     # whenever you like: reads everything recorded and ans
 2. **Which Lloma Llarga trams show up on Empalme's panel:** the shuttle on its way back, or one passing through.
 3. **Whether the shuttle keeps to its timetable:** its arrival at La Granja against its departure time, with delays listed.
 
-Recordings are saved in `data/mediciones/`, one CSV per day, and are not committed. To record for weeks on end the computer has to stay on: on Windows it can start at boot with Task Scheduler, or it can live on a server.
+Recordings are saved in `data/mediciones/`, one CSV per day, and are not committed.
+
+To record for weeks on end, the recorder is best kept independent of an open terminal. On Windows, this script sets it up as a scheduled task: it starts at sign-in, with no window, and is launched again every 10 minutes if it has stopped (if it is already recording, no second copy starts):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\install_recorder.ps1           # install or update
+powershell -ExecutionPolicy Bypass -File tools\install_recorder.ps1 -Quitar   # stop and remove it
+```
+
+It only records while the computer is on and online: if it sleeps or loses its connection, the gap shows in `check.py` as "sin datos suficientes" (not enough data).
