@@ -33,6 +33,7 @@ The tests never touch the network: they use real panel responses saved in [`test
 |---|---|
 | [`src/e1vse2/rule.py`](../../src/e1vse2/rule.py) | The rule that picks the platform |
 | [`src/e1vse2/metro.py`](../../src/e1vse2/metro.py) | Reading Metrovalencia's "next trains" panel |
+| [`src/e1vse2/live.py`](../../src/e1vse2/live.py) | Reading the Empalme and La Granja panels together |
 | [`src/e1vse2/gtfs.py`](../../src/e1vse2/gtfs.py) | Extracting the shuttle timetable from the GTFS feed |
 | [`src/e1vse2/clock.py`](../../src/e1vse2/clock.py) | Spanish time, wherever the code runs |
 | [`src/e1vse2/cli.py`](../../src/e1vse2/cli.py) | The command line |

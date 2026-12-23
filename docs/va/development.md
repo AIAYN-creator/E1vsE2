@@ -33,6 +33,7 @@ Els tests no toquen la xarxa: usen respostes reals del panell guardades a [`test
 |---|---|
 | [`src/e1vse2/rule.py`](../../src/e1vse2/rule.py) | La regla que decidix l'andana |
 | [`src/e1vse2/metro.py`](../../src/e1vse2/metro.py) | Lectura del panell de «pròxims trens» de Metrovalencia |
+| [`src/e1vse2/live.py`](../../src/e1vse2/live.py) | Lectura conjunta dels panells d'Empalme i La Granja |
 | [`src/e1vse2/gtfs.py`](../../src/e1vse2/gtfs.py) | Extracció de l'horari de la llançadora del GTFS |
 | [`src/e1vse2/clock.py`](../../src/e1vse2/clock.py) | L'hora d'Espanya, córrega on córrega el codi |
 | [`src/e1vse2/cli.py`](../../src/e1vse2/cli.py) | La línia d'ordres |

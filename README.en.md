@@ -38,7 +38,7 @@ At Empalme, the line 4 tram to Lloma Llarga leaves from **Empalme 2**, and every
 
 It compares when the next tram leaves Empalme from each platform and tells you the first one you can still catch:
 
-- **Empalme 1**, from Metrovalencia's live "next trains" panel.
+- **Empalme 1**, from Metrovalencia's live "next trains" panels.
 - **Empalme 2**, from the official shuttle timetable: the shuttle starts its run at Empalme, so it leaves on time.
 - When in doubt, it doesn't guess: it says "I don't know" or "either will do".
 

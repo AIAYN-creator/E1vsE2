@@ -37,15 +37,18 @@ El código está en [`src/e1vse2/rule.py`](../../src/e1vse2/rule.py).
 
 | Andén | Fuente | Por qué es fiable |
 |---|---|---|
-| **Empalme 1** | El panel de «próximos trenes» de Empalme, en tiempo real | Muestra cada tranvía de Empalme 1 hasta que sale |
+| **Empalme 1** | El panel de «próximos trenes» de La Granja, la parada siguiente, menos los 3 minutos que se tarda en llegar | Sigue a cada tranvía en tiempo real, también a los que van tarde |
 | **Empalme 2** | El [horario oficial en GTFS](https://www.metrovalencia.es/google_transit_feed/google_transit.zip) de la lanzadera de Lloma Llarga | La lanzadera **empieza** su recorrido en Empalme, así que no arrastra retrasos y sale a su hora |
 
-El panel es el mismo que usa la web de Metrovalencia. No hay una API pública: se lee la respuesta que su web pide a su propio servidor ([`src/e1vse2/metro.py`](../../src/e1vse2/metro.py)). Un navegador no puede pedirla directamente porque las cabeceras CORS de Metrovalencia están mal formadas, así que la web necesita su propio servidor.
+El panel de Empalme se lee a la vez: de él salen los tranvías a Lloma Llarga, y sustituye al de La Granja si este no responde o no anuncia ningún tranvía de Empalme 1.
+
+Los paneles son los mismos que usa la web de Metrovalencia. No hay una API pública: se lee la respuesta que su web pide a su propio servidor ([`src/e1vse2/metro.py`](../../src/e1vse2/metro.py)). Un navegador no puede pedirla directamente porque las cabeceras CORS de Metrovalencia están mal formadas, así que la web necesita su propio servidor.
 
 El horario se extrae del GTFS ([`src/e1vse2/gtfs.py`](../../src/e1vse2/gtfs.py)). La web lo lleva dentro del paquete y GitHub Actions lo actualiza cada semana. La CLI lo descarga y lo guarda en la caché del usuario (unos 12 KB) durante una semana.
 
 ## Lo que sabemos de los datos
 
+- **El panel de Empalme no siempre va en tiempo real.** Desde la noche del 21 de diciembre de 2026 da a los tranvías de Empalme 1 la hora del horario, y borra a los que van tarde antes de que pasen. El de La Granja los sigue viendo. Con ocho días grabados, usar La Granja sube los aciertos del 82 % al 89 % en los días afectados y los deja igual, en torno al 92 %, en los demás. La hora real de paso también se calcula con el panel de La Granja, así que la comparación la favorece un poco.
 - **La lanzadera en el panel.** El panel de Empalme la muestra mientras vuelve de Lloma Llarga, de unos 14 a 8 minutos antes de su salida, y deja de mostrarla cuando espera en Empalme 2. Por eso, si un tranvía a Lloma Llarga del panel coincide con una salida del horario, se reconoce como la lanzadera.
 - **El horario.** En un día laborable la lanzadera sale de Empalme a las **:08, :28 y :48**, de 06:22 a 22:33. Los fines de semana, cada 30 minutos.
 - **Lo que el GTFS no sabe.** Empalme es una sola parada: no separa los dos andenes. La lanzadera se reconoce porque sus viajes empiezan en Empalme y acaban en Lloma Llarga. Algunos tranvías de Empalme 1, como los de Fira València, no aparecen en el GTFS; por eso Empalme 1 sale del panel en vivo.
@@ -61,4 +64,4 @@ Ante la duda, no apuesta:
 
 ## Cómo se cuida a Metrovalencia
 
-El panel se consulta como mucho una vez cada 20 segundos, tenga la web los usuarios que tenga. Las respuestas llevan `s-maxage=20`, así que la CDN de Vercel sirve a todos los demás desde su caché. Las peticiones se identifican con un `User-Agent` propio que enlaza a este repositorio.
+Cada uno de los dos paneles se consulta como mucho una vez cada 20 segundos, tenga la web los usuarios que tenga. Las respuestas llevan `s-maxage=20`, así que la CDN de Vercel sirve a todos los demás desde su caché. Las peticiones se identifican con un `User-Agent` propio que enlaza a este repositorio.

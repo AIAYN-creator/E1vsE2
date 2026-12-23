@@ -6,7 +6,7 @@ import pytest
 from e1vse2 import __version__
 from e1vse2.cli import main
 from e1vse2.gtfs import Departure, TimetableError
-from e1vse2.metro import EMPALME, Arrival, PanelError
+from e1vse2.metro import EMPALME, LA_GRANJA, Arrival, PanelError
 
 NOW = datetime(2026, 12, 17, 8, 0)
 
@@ -19,10 +19,11 @@ class FakeTimetable:
         return [Departure(now + timedelta(minutes=m), True) for m in self.minutes]
 
 
-def run(argv, panel=(), shuttle=(), **overrides):
+def run(argv, panel=(), shuttle=(), la_granja=(), **overrides):
+    panels = {EMPALME: panel, LA_GRANJA: la_granja}
+
     def fetch(station_id):
-        assert station_id == EMPALME
-        return [Arrival("4", d, f"{m} min") for d, m in panel]
+        return [Arrival("4", d, f"{m} min") for d, m in panels[station_id]]
 
     options = {
         "fetch": fetch,
@@ -51,6 +52,12 @@ def test_version_flag_prints_the_package_version(capsys):
 def test_says_only_the_platform(capsys):
     assert run([], panel=[("Mas del Rosari", 9)], shuttle=[4]) == 0
     assert capsys.readouterr().out == "EMPALME 2\n"
+
+
+def test_a_late_tram_empalme_no_longer_lists_still_counts(capsys):
+    late = [("Vicent Andrés Estellés", 6), ("Mas del Rosari", 12)]
+    assert run([], panel=[("Mas del Rosari", 9)], la_granja=late, shuttle=[5]) == 0
+    assert capsys.readouterr().out == "EMPALME 1\n"
 
 
 def test_json_carries_both_platforms(capsys):

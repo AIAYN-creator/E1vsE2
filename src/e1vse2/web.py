@@ -27,6 +27,7 @@ from e1vse2 import gtfs, metro
 from e1vse2.cli import as_json
 from e1vse2.clock import spain_now
 from e1vse2.gtfs import Timetable, TimetableError
+from e1vse2.live import leaving_empalme
 from e1vse2.metro import Arrival, PanelError
 from e1vse2.rule import Outcome, decide
 
@@ -59,7 +60,7 @@ SHARE_TEXT = "De qué andén de Empalme sale el próximo tranvía a Campus, al m
 
 
 class Panel:
-    """The Empalme panel, fetched at most once every PANEL_TTL seconds."""
+    """What is about to leave Empalme, fetched at most once every PANEL_TTL seconds."""
 
     def __init__(self, fetch: Callable[[int], list[Arrival]] = metro.fetch, ttl: float = PANEL_TTL):
         self.fetch, self.ttl = fetch, ttl
@@ -68,7 +69,7 @@ class Panel:
 
     def get(self, monotonic: Callable[[], float] = time.monotonic) -> list[Arrival]:
         if self.value is None or monotonic() - self.fetched_at >= self.ttl:
-            self.value = self.fetch(metro.EMPALME)
+            self.value = leaving_empalme(self.fetch)
             self.fetched_at = monotonic()
         return self.value
 
