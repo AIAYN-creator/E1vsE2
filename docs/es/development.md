@@ -33,6 +33,7 @@ Los tests no tocan la red: usan respuestas reales del panel guardadas en [`tests
 |---|---|
 | [`src/e1vse2/rule.py`](../../src/e1vse2/rule.py) | La regla que decide el andén |
 | [`src/e1vse2/metro.py`](../../src/e1vse2/metro.py) | Lectura del panel de «próximos trenes» de Metrovalencia |
+| [`src/e1vse2/live.py`](../../src/e1vse2/live.py) | Lectura conjunta de los paneles de Empalme y La Granja |
 | [`src/e1vse2/gtfs.py`](../../src/e1vse2/gtfs.py) | Extracción del horario de la lanzadera del GTFS |
 | [`src/e1vse2/clock.py`](../../src/e1vse2/clock.py) | La hora de España, corra donde corra el código |
 | [`src/e1vse2/cli.py`](../../src/e1vse2/cli.py) | La línea de comandos |

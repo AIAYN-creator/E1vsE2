@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from wsgiref.util import setup_testing_defaults
 
 from e1vse2.gtfs import Departure, TimetableError
-from e1vse2.metro import Arrival, PanelError
+from e1vse2.metro import EMPALME, LA_GRANJA, Arrival, PanelError
 from e1vse2.web import BUNDLED_TIMETABLE, App, Panel, load_timetable
 
 NOW = datetime(2026, 12, 17, 8, 0)
@@ -20,7 +20,7 @@ class FakeTimetable:
 
 def make_app(panel=(("Mas del Rosari", 9),), shuttle=(4,), fetch=None, timetable=None):
     def default_fetch(station_id):
-        return [Arrival("4", d, f"{m} min") for d, m in panel]
+        return [Arrival("4", d, f"{m} min") for d, m in panel] if station_id == EMPALME else []
 
     return App(
         panel=Panel(fetch or default_fetch),
@@ -108,7 +108,7 @@ def test_trailing_slashes_are_forgiven():
     assert status == "200 OK"
 
 
-def test_the_panel_is_fetched_at_most_once_every_twenty_seconds():
+def test_each_panel_is_fetched_at_most_once_every_twenty_seconds():
     calls = []
 
     def fetch(station_id):
@@ -119,7 +119,7 @@ def test_the_panel_is_fetched_at_most_once_every_twenty_seconds():
     panel = Panel(fetch)
     for _ in range(3):
         panel.get(monotonic=lambda: next(clock))
-    assert len(calls) == 2
+    assert sorted(calls) == [EMPALME, EMPALME, LA_GRANJA, LA_GRANJA]
 
 
 def test_the_bundled_timetable_is_there_and_readable():

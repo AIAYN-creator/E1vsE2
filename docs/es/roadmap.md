@@ -20,7 +20,7 @@ Las dos se comprueban con [`tools/check.py`](development.md#comprobar-las-suposi
 
 ## 1. Que funcione
 
-- [x] Empalme 1 desde el panel en vivo; Empalme 2 desde el horario oficial de la lanzadera.
+- [x] Empalme 1 desde el panel en vivo de La Granja, porque el de Empalme a veces da el horario; Empalme 2 desde el horario oficial de la lanzadera.
 - [x] `EMPALME 1` o `EMPALME 2` en la CLI, con salida JSON.
 - [x] Ante la duda, decirlo: andén sin confirmar, o dos tranvías casi a la vez desde andenes distintos.
 - [x] Tests con respuestas reales del panel guardadas, sin tocar la red.

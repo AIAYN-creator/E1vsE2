@@ -20,7 +20,7 @@ Both are checked with [`tools/check.py`](development.md#checking-the-assumptions
 
 ## 1. Make it work
 
-- [x] Empalme 1 from the live panel; Empalme 2 from the official shuttle timetable.
+- [x] Empalme 1 from La Granja's live panel, because Empalme's sometimes shows the timetable; Empalme 2 from the official shuttle timetable.
 - [x] `EMPALME 1` or `EMPALME 2` in the CLI, with JSON output.
 - [x] When in doubt, say so: an unconfirmed platform, or two trams at almost the same time from different platforms.
 - [x] Tests against saved real panel responses, never touching the network.

@@ -2,9 +2,11 @@
 
 Both platforms are compared on the same clock, departures from Empalme, each from its best source:
 
-- Empalme 1: the live "next trains" panel of Empalme. It lists the shuttle too, but only while
-  it is on its way back from Lloma Llarga (from about 14 to 8 minutes before it leaves): once it
-  is standing at Empalme 2 waiting for its slot, it drops off the panel.
+- Empalme 1: the live "next trains" panel of La Granja, the next stop up, less the time it takes
+  to get there. Empalme's own panel can show the timetable instead of the real time, and then it
+  drops a late tram before it has come. It is the fallback when La Granja's lists none.
+- Empalme's panel also lists the shuttle, normally only while it is on its way back from Lloma
+  Llarga, and the trams passing through to Lloma Llarga.
 - Empalme 2: the timetable of the Lloma Llarga shuttle, which starts its run there and so leaves
   on time.
 
@@ -16,7 +18,7 @@ from __future__ import annotations
 
 import unicodedata
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from enum import Enum
 
@@ -39,6 +41,9 @@ PANEL_REACH = 15
 about eight trams of all lines: some twenty minutes by day, longer at night. A timetabled shuttle
 counts only up to the furthest tram the panel shows, or this, whichever is later; past it an
 Empalme 1 tram could leave first without being on the panel yet."""
+
+RUN_TO_LA_GRANJA = 3
+"""Minutes from Empalme 1 to La Granja: the median recorded while Empalme's panel was live."""
 
 TIE = timedelta(minutes=1)
 """Departures from different platforms closer than this are too close to call. The panel counts
@@ -89,6 +94,27 @@ class Verdict:
     empalme_2: Candidate | None = None
 
 
+def time_from_la_granja(empalme: Iterable[Arrival], la_granja: Iterable[Arrival]) -> list[Arrival]:
+    """Empalme's panel with its Empalme 1 trams replaced by those La Granja is waiting for.
+
+    A tram too close to La Granja to be still at Empalme is left out. If La Granja lists no
+    Empalme 1 tram at all, Empalme's panel is returned as it is.
+    """
+
+    def from_empalme_1(tram: Arrival) -> bool:
+        return tram.line == LINE and name_key(tram.destination) in EMPALME_1
+
+    empalme = list(empalme)
+    coming = [t for t in la_granja if from_empalme_1(t) and t.minutes is not None]
+    if not coming:
+        return empalme
+    return [t for t in empalme if not from_empalme_1(t)] + [
+        replace(t, wait=f"{t.minutes - RUN_TO_LA_GRANJA} min")
+        for t in coming
+        if t.minutes >= RUN_TO_LA_GRANJA
+    ]
+
+
 def candidates(
     empalme: Iterable[Arrival], lloma_llarga: Iterable[Departure], now: datetime
 ) -> list[Candidate]:
@@ -119,7 +145,7 @@ def decide(
     now: datetime,
     walk: int = WALK,
 ) -> Verdict:
-    """The platform to wait at, from Empalme's panel and the shuttle timetable."""
+    """The platform to wait at, from the trams due at Empalme and the shuttle timetable."""
     empalme = list(empalme)
     shown = [a.minutes for a in empalme if a.minutes is not None]
     panel_reach = now + timedelta(minutes=max([PANEL_REACH, *shown]))

@@ -38,7 +38,7 @@ En Empalme, el tranvía de la línea 4 hacia Lloma Llarga sale de **Empalme 2**,
 
 Compara cuándo sale de Empalme el próximo tranvía de cada andén y te dice el primero al que llegas a tiempo:
 
-- **Empalme 1**, con el panel de «próximos trenes» de Metrovalencia, en tiempo real.
+- **Empalme 1**, con los paneles de «próximos trenes» de Metrovalencia, en tiempo real.
 - **Empalme 2**, con el horario oficial de la lanzadera, que empieza su recorrido en Empalme y sale a su hora.
 - Ante la duda, no apuesta: dice «no lo sé» o «cualquiera te vale».
 
