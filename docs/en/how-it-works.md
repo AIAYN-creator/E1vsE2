@@ -38,7 +38,7 @@ The code is in [`src/e1vse2/rule.py`](../../src/e1vse2/rule.py).
 | Platform | Source | Why it can be trusted |
 |---|---|---|
 | **Empalme 1** | The live "next trains" panel of La Granja, the next stop, less the 3 minutes it takes to get there | It follows every tram in real time, late ones included |
-| **Empalme 2** | The [official GTFS timetable](https://www.metrovalencia.es/google_transit_feed/google_transit.zip) of the Lloma Llarga shuttle | The shuttle **starts** its run at Empalme, so it carries no delays and leaves on time |
+| **Empalme 2** | The [official GTFS timetable](https://www.metrovalencia.es/google_transit_feed/google_transit.zip) of the Lloma Llarga shuttle | The shuttle **starts** its run at Empalme, so it carries no delays and nearly always leaves on time |
 
 Empalme's panel is read at the same time: the Lloma Llarga trams come from it, and it stands in for La Granja's if that one doesn't answer or lists no Empalme 1 tram.
 
@@ -50,6 +50,7 @@ The timetable is extracted from the GTFS feed ([`src/e1vse2/gtfs.py`](../../src/
 
 - **Empalme's panel isn't always live.** Since the night of 21 December 2026 it has given Empalme 1 trams their timetabled time, and dropped late ones before they came. La Granja's still sees them. Over eight recorded days, using La Granja raises correct answers from 82% to 89% on the affected days and leaves them about the same, around 92%, on the others. The real passing time is also worked out from La Granja's panel, so the comparison favours it a little.
 - **The shuttle on the panel.** Empalme's panel shows it while it returns from Lloma Llarga, from about 14 to 8 minutes before it leaves, and drops it once it waits at Empalme 2. So when a Lloma Llarga tram on the panel matches a timetabled departure, it is recognised as the shuttle.
+- **The shuttle is sometimes late.** Of 347 recorded runs, one in ten left about 2 minutes late or more. The app can't see that on the panels, so in those cases it gives the shuttle up for gone too soon.
 - **The timetable.** On weekdays the shuttle leaves Empalme at **:08, :28 and :48**, from 06:22 to 22:33. At weekends, every 30 minutes.
 - **What the GTFS feed doesn't know.** Empalme is a single stop: the two platforms aren't told apart. The shuttle is recognised because its trips start at Empalme and end at Lloma Llarga. Some Empalme 1 trams, such as those to Fira València, aren't in the feed at all; that's why Empalme 1 comes from the live panel.
 - **What is still to be confirmed** is in the [roadmap](roadmap.md#0-decisions-first) and is checked with the [panel recordings](development.md#checking-the-assumptions-with-data).
