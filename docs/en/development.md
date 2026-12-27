@@ -110,7 +110,7 @@ python tools/check.py     # whenever you like: reads everything recorded and ans
 
 `check.py` answers, across every recorded day:
 
-1. **Whether every tram to Vicent Andrés Estellés leaves from Empalme 1.** One that reaches La Granja without having shown up on Empalme's panel first left from Empalme 2.
+1. **Whether every tram to Vicent Andrés Estellés leaves from Empalme 1.** One that reaches La Granja without having shown up on Empalme's panel first left from Empalme 2. Since 21 December 2026 this gives false Empalme 2s, because Empalme's panel drops late trams.
 2. **Which Lloma Llarga trams show up on Empalme's panel:** the shuttle on its way back, or one passing through.
 3. **Whether the shuttle keeps to its timetable:** its arrival at La Granja against its departure time, with delays listed.
 
