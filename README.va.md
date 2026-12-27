@@ -39,7 +39,7 @@ A Empalme, el tramvia de la línia 4 cap a Lloma Llarga ix d'**Empalme 2**, i la
 Compara quan ix d'Empalme el pròxim tramvia de cada andana i et diu el primer a què arribes a temps:
 
 - **Empalme 1**, amb els panells de «pròxims trens» de Metrovalencia, en temps real.
-- **Empalme 2**, amb l'horari oficial de la llançadora, que comença el recorregut a Empalme i ix a la seua hora.
+- **Empalme 2**, amb l'horari oficial de la llançadora, que comença el recorregut a Empalme i quasi sempre ix a la seua hora.
 - Davant del dubte, no aposta: diu «no ho sé» o «qualsevol et val».
 
 Els detalls, a [Com funciona](docs/va/how-it-works.md).
