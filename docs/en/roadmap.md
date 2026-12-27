@@ -14,7 +14,7 @@
 - [x] The engine is written in Python, with no dependencies.
 - [x] The web is hosted on Vercel until February 2027 and then on a server of our own. A server is needed because a browser can't read Metrovalencia's panel (its CORS headers are broken), and in Python it is the same engine as the CLI. Cloudflare is ruled out because LaLiga blocks its IPs during football matches.
 - [ ] Confirm that **every** tram to **Vicent Andrés Estellés** leaves from Empalme 1. A regular rider confirms it, and so did the first four days of recordings (80 out of 80), but it is worth keeping an eye on.
-- [ ] Find out which platform the **Beterò → Lloma Llarga** trams leave from: they pass through Empalme without starting there (at 05:50 and 07:09 on weekdays; one was also seen at 05:48 on a Saturday). The recordings confirm they run, but not the platform. Most likely Empalme 1, since they come from further back. Until then, the app says "I don't know" when they are next.
+- [ ] Find out which platform the **Beterò → Lloma Llarga** trams leave from: they pass through Empalme without starting there (at 05:50 and 07:09 on weekdays, 05:45 on Saturdays and 08:06 on Sundays). The recordings confirm they run, but not the platform. Most likely Empalme 1, since they come from further back. Until then, the app says "I don't know" when they are next.
 
 Both are checked with [`tools/check.py`](development.md#checking-the-assumptions-with-data).
 

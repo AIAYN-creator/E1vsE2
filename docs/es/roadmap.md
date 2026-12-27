@@ -14,7 +14,7 @@
 - [x] El motor se escribe en Python, sin dependencias.
 - [x] La web se aloja en Vercel hasta febrero de 2027 y después en un servidor propio. Hace falta un servidor porque el navegador no puede leer el panel de Metrovalencia (sus cabeceras CORS están mal), y en Python es el mismo motor de la CLI. Cloudflare se descarta porque LaLiga bloquea sus IP durante los partidos.
 - [ ] Confirmar que **todos** los tranvías a **Vicent Andrés Estellés** salen de Empalme 1. Un usuario habitual lo confirma, y los cuatro primeros días de grabación también (80 de 80), pero conviene seguir mirándolo.
-- [ ] Ver de qué andén salen los tranvías **Beterò → Lloma Llarga** que pasan por Empalme sin empezar allí (a las 05:50 y a las 07:09 en días laborables; también se vio uno a las 05:48 un sábado). Las grabaciones confirman que pasan, pero no el andén. Lo más probable es que sea Empalme 1, porque vienen de atrás. Hasta saberlo, la app dice «no lo sé» cuando son los siguientes.
+- [ ] Ver de qué andén salen los tranvías **Beterò → Lloma Llarga** que pasan por Empalme sin empezar allí (a las 05:50 y a las 07:09 en días laborables, a las 05:45 los sábados y a las 08:06 los domingos). Las grabaciones confirman que pasan, pero no el andén. Lo más probable es que sea Empalme 1, porque vienen de atrás. Hasta saberlo, la app dice «no lo sé» cuando son los siguientes.
 
 Las dos se comprueban con [`tools/check.py`](development.md#comprobar-las-suposiciones-con-datos).
 
