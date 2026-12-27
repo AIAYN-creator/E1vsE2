@@ -55,7 +55,7 @@ $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interac
 
 Register-ScheduledTask -TaskName $name -Force -Action $action -Trigger $atLogon, $every10 `
     -Settings $settings -Principal $principal `
-    -Description "Graba los paneles de Empalme y La Granja (tools/measure.py en $repo)." | Out-Null
+    -Description "Graba los paneles de Empalme y las paradas cercanas (tools/measure.py en $repo)." | Out-Null
 Start-ScheduledTask -TaskName $name
 Write-Output "Tarea `"$name`" lista: graba en $repo\data\mediciones."
 Write-Output "Para quitarla: powershell -ExecutionPolicy Bypass -File tools\install_recorder.ps1 -Quitar"

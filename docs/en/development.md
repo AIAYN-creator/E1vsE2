@@ -101,10 +101,10 @@ The web links each icon with a fingerprint of its contents (`?v=…`), so browse
 
 ## Checking the assumptions with data
 
-The rule takes a few things for granted that still need confirming (they are in the [roadmap](roadmap.md#0-decisions-first)). To check them, the Empalme and La Granja panels are recorded:
+The rule takes a few things for granted that still need confirming (they are in the [roadmap](roadmap.md#0-decisions-first)). To check them, the panels of four stops are recorded: Empalme, the one before (Palau de Congressos), the one after (La Granja), and Campus:
 
 ```sh
-python tools/measure.py   # leave it recording for days: both panels every 30 s, 5:00 to 23:00
+python tools/measure.py   # leave it recording for days: all four panels every 30 s, 5:00 to 23:00
 python tools/check.py     # whenever you like: reads everything recorded and answers
 ```
 
