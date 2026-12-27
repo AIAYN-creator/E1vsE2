@@ -11,7 +11,7 @@ from e1vse2.evidence import (
     shuttle_runs,
 )
 from e1vse2.gtfs import Departure
-from e1vse2.metro import EMPALME, LA_GRANJA
+from e1vse2.metro import CAMPUS, EMPALME, LA_GRANJA, PALAU_DE_CONGRESSOS
 
 START = datetime(2026, 12, 17, 8, 0)
 MIN = timedelta(minutes=1)
@@ -60,6 +60,15 @@ def test_without_recordings_of_empalme_it_cannot_tell():
         s for s in recorded([(ESTELLES, 20 * MIN, False, 2 * MIN)]) if s.station == LA_GRANJA
     ]
     assert verdicts(sightings) == ["unknown"]
+
+
+def test_the_other_recorded_stops_do_not_change_the_answer():
+    sightings = recorded([(ESTELLES, 20 * MIN, False, 2 * MIN)])
+    for station, passes in ((PALAU_DE_CONGRESSOS, 19 * MIN), (CAMPUS, 25 * MIN)):
+        for left in range(10, -1, -1):
+            at = START + passes - left * MIN
+            sightings.append(Sighting(at, station, "4", ESTELLES, left))
+    assert verdicts(sightings) == ["empalme_2"]
 
 
 def test_two_trams_twenty_minutes_apart_are_judged_separately():

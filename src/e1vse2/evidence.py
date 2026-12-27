@@ -1,10 +1,10 @@
 """What the recorder's data says about the rule's assumptions.
 
-tools/measure.py records the Empalme and La Granja panels every half minute. Every tram heading up
-passes La Granja. The Empalme panel lists Empalme 1 trams until they leave; the shuttle only
-shows there on its way back from Lloma Llarga and drops off once it is waiting at Empalme 2. So
-a Vicent Andrés Estellés tram reaching La Granja that the Empalme panel never listed left from
-Empalme 2. That answers three questions:
+tools/measure.py records several panels every half minute; only Empalme's and La Granja's are used
+here. Every tram heading up passes La Granja. The Empalme panel lists Empalme 1 trams until they
+leave; the shuttle only shows there on its way back from Lloma Llarga and drops off once it is
+waiting at Empalme 2. So a Vicent Andrés Estellés tram reaching La Granja that the Empalme panel
+never listed left from Empalme 2. That answers three questions:
 
 1. Do all Vicent Andrés Estellés trams leave from Empalme 1?
 2. Which Lloma Llarga trams show on the Empalme panel: the shuttle, or one coming from further

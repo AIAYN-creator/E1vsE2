@@ -23,6 +23,8 @@ USER_AGENT = f"e1vse2/{__version__} (+https://github.com/AIAYN-creator/E1vsE2)"
 
 EMPALME = 29
 LA_GRANJA = 105
+PALAU_DE_CONGRESSOS = 55
+CAMPUS = 103
 
 _ITEM_MARKER = "item--proximos"
 _LINE = re.compile(r"linea-(\d+)")

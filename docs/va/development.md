@@ -101,10 +101,10 @@ La web enllaça cada icona amb una empremta del seu contingut (`?v=…`), així 
 
 ## Comprovar les suposicions amb dades
 
-La regla dona per fetes algunes coses que encara cal confirmar (estan al [full de ruta](roadmap.md#0-decisions-prèvies)). Per a això es graven els panells d'Empalme i La Granja:
+La regla dona per fetes algunes coses que encara cal confirmar (estan al [full de ruta](roadmap.md#0-decisions-prèvies)). Per a això es graven els panells de quatre parades: Empalme, l'anterior (Palau de Congressos), la següent (La Granja) i Campus:
 
 ```sh
-python tools/measure.py   # deixa'l gravant dies: els dos panells cada 30 s, de 5 a 23 h
+python tools/measure.py   # deixa'l gravant dies: els quatre panells cada 30 s, de 5 a 23 h
 python tools/check.py     # quan vulgues: llig tot el que s'ha gravat i respon
 ```
 
