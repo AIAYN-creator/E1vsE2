@@ -25,8 +25,8 @@ Las dos se comprueban con [`tools/check.py`](development.md#comprobar-las-suposi
 - [x] Ante la duda, decirlo: andén sin confirmar, o dos tranvías casi a la vez desde andenes distintos.
 - [x] Tests con respuestas reales del panel guardadas, sin tocar la red.
 - [x] Responder también de noche, cuando los tranvías pasan cada 20 minutos o más.
-- [ ] Comprobar con unos días de grabación que la lanzadera cumple el horario. Cuatro días: 75 viajes, 4 con 5 a 7 minutos de retraso, sin una hora fija. En todos, el panel de La Granja se quedó clavado en «2 min» mientras la lanzadera seguía en Empalme.
-- [ ] Si la lanzadera se retrasa a menudo, corregir su hora con los paneles en vivo (de vuelta sale en el de Empalme; parada, el de La Granja se queda clavado).
+- [x] Comprobar con unos días de grabación que la lanzadera cumple el horario. Del 16 al 27 de diciembre: 347 viajes, y uno de cada diez llegó a La Granja 2 minutos o más tarde de lo normal (lo normal son 2,5 desde su hora de salida; el que más, 9).
+- [ ] Si la lanzadera se retrasa a menudo, corregir su hora con datos en vivo. Con el panel de La Granja no se puede: la deja clavada en «2 min» mientras espera en Empalme, pero también cuando ya ha salido. Tratarla como «aún en Empalme» empeoró los aciertos o los dejó igual con todos los márgenes probados.
 - [ ] Una semana de prueba en el andén, apuntando cada fallo y grabando tomas para el vídeo.
 
 ## 2. La web
