@@ -110,7 +110,7 @@ python tools/check.py     # quan vulgues: llig tot el que s'ha gravat i respon
 
 `check.py` respon, amb tots els dies gravats:
 
-1. **Si tots els tramvies a Vicent Andrés Estellés ixen d'Empalme 1.** Un que arriba a La Granja sense haver eixit abans al panell d'Empalme ha eixit d'Empalme 2.
+1. **Si tots els tramvies a Vicent Andrés Estellés ixen d'Empalme 1.** Un que arriba a La Granja sense haver eixit abans al panell d'Empalme ha eixit d'Empalme 2. Des del 21 de desembre de 2026 açò dona falsos Empalme 2, perquè el panell d'Empalme esborra els tramvies que van tard.
 2. **Quins tramvies a Lloma Llarga apareixen al panell d'Empalme:** la llançadora de tornada, o un de pas.
 3. **Si la llançadora complix l'horari:** la seua arribada a La Granja davant de la seua hora d'eixida, amb els retards llistats.
 

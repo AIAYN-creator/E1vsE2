@@ -110,7 +110,7 @@ python tools/check.py     # cuando quieras: lee todo lo grabado y responde
 
 `check.py` responde, con todos los días grabados:
 
-1. **Si todos los tranvías a Vicent Andrés Estellés salen de Empalme 1.** Uno que llega a La Granja sin haber salido antes en el panel de Empalme ha salido de Empalme 2.
+1. **Si todos los tranvías a Vicent Andrés Estellés salen de Empalme 1.** Uno que llega a La Granja sin haber salido antes en el panel de Empalme ha salido de Empalme 2. Desde el 21 de diciembre de 2026 esto da falsos Empalme 2, porque el panel de Empalme borra los tranvías que van tarde.
 2. **Qué tranvías a Lloma Llarga aparecen en el panel de Empalme:** la lanzadera de vuelta, o uno de paso.
 3. **Si la lanzadera cumple su horario:** su llegada a La Granja frente a su hora de salida, con los retrasos listados.
 

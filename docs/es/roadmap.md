@@ -13,7 +13,7 @@
 
 - [x] El motor se escribe en Python, sin dependencias.
 - [x] La web se aloja en Vercel hasta febrero de 2027 y después en un servidor propio. Hace falta un servidor porque el navegador no puede leer el panel de Metrovalencia (sus cabeceras CORS están mal), y en Python es el mismo motor de la CLI. Cloudflare se descarta porque LaLiga bloquea sus IP durante los partidos.
-- [ ] Confirmar que **todos** los tranvías a **Vicent Andrés Estellés** salen de Empalme 1. Un usuario habitual lo confirma, y los cuatro primeros días de grabación también (80 de 80), pero conviene seguir mirándolo.
+- [ ] Confirmar que **todos** los tranvías a **Vicent Andrés Estellés** salen de Empalme 1. Un usuario habitual lo confirma, y las grabaciones de antes de la avería del panel también: 169 de 170 del 16 al 20 de diciembre, y el que falta coincide con un rato en que el panel de Empalme se quedó congelado. Desde el 21 ese panel ya no sirve para comprobarlo; ahora se graba Palau de Congressos, la parada anterior, por donde pasan los de Empalme 1.
 - [ ] Ver de qué andén salen los tranvías **Beterò → Lloma Llarga** que pasan por Empalme sin empezar allí (a las 05:50 y a las 07:09 en días laborables, a las 05:45 los sábados y a las 08:06 los domingos). Las grabaciones confirman que pasan, pero no el andén. Lo más probable es que sea Empalme 1, porque vienen de atrás. Hasta saberlo, la app dice «no lo sé» cuando son los siguientes.
 
 Las dos se comprueban con [`tools/check.py`](development.md#comprobar-las-suposiciones-con-datos).
@@ -27,6 +27,7 @@ Las dos se comprueban con [`tools/check.py`](development.md#comprobar-las-suposi
 - [x] Responder también de noche, cuando los tranvías pasan cada 20 minutos o más.
 - [x] Comprobar con unos días de grabación que la lanzadera cumple el horario. Del 16 al 27 de diciembre: 347 viajes, y uno de cada diez llegó a La Granja 2 minutos o más tarde de lo normal (lo normal son 2,5 desde su hora de salida; el que más, 9).
 - [ ] Si la lanzadera se retrasa a menudo, corregir su hora con datos en vivo. Con el panel de La Granja no se puede: la deja clavada en «2 min» mientras espera en Empalme, pero también cuando ya ha salido. Tratarla como «aún en Empalme» empeoró los aciertos o los dejó igual con todos los márgenes probados.
+- [ ] Medir los aciertos con Palau de Congressos como referencia independiente de La Granja, y ver con el panel de Campus qué andén deja antes allí.
 - [ ] Una semana de prueba en el andén, apuntando cada fallo y grabando tomas para el vídeo.
 
 ## 2. La web
