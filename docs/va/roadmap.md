@@ -25,8 +25,8 @@ Les dues es comproven amb [`tools/check.py`](development.md#comprovar-les-suposi
 - [x] Davant del dubte, dir-ho: andana sense confirmar, o dos tramvies quasi alhora des d'andanes diferents.
 - [x] Tests amb respostes reals del panell guardades, sense tocar la xarxa.
 - [x] Respondre també de nit, quan els tramvies passen cada 20 minuts o més.
-- [ ] Comprovar amb uns quants dies de gravació que la llançadora complix l'horari. Quatre dies: 75 viatges, 4 amb 5 a 7 minuts de retard, sense una hora fixa. En tots, el panell de La Granja es va quedar clavat en «2 min» mentre la llançadora continuava a Empalme.
-- [ ] Si la llançadora es retarda sovint, corregir-ne l'hora amb els panells en directe (de tornada ix al d'Empalme; parada, el de La Granja es queda clavat).
+- [x] Comprovar amb uns quants dies de gravació que la llançadora complix l'horari. Del 16 al 27 de desembre: 347 viatges, i un de cada deu va arribar a La Granja 2 minuts o més tard del normal (el normal són 2,5 des de la seua hora d'eixida; el que més, 9).
+- [ ] Si la llançadora es retarda sovint, corregir-ne l'hora amb dades en directe. Amb el panell de La Granja no es pot: la deixa clavada en «2 min» mentre espera a Empalme, però també quan ja ha eixit. Tractar-la com «encara a Empalme» va empitjorar els encerts o els va deixar igual amb tots els marges provats.
 - [ ] Una setmana de prova a l'andana, apuntant cada fallada i gravant preses per al vídeo.
 
 ## 2. La web

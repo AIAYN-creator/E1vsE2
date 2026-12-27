@@ -25,8 +25,8 @@ Both are checked with [`tools/check.py`](development.md#checking-the-assumptions
 - [x] When in doubt, say so: an unconfirmed platform, or two trams at almost the same time from different platforms.
 - [x] Tests against saved real panel responses, never touching the network.
 - [x] Answer at night too, when trams run every 20 minutes or more.
-- [ ] Check with a few days of recordings that the shuttle keeps to its timetable. Four days: 75 runs, 4 of them 5 to 7 minutes late, at no fixed time. In every one, La Granja's panel stuck at "2 min" while the shuttle was still at Empalme.
-- [ ] If the shuttle is often late, correct its time from the live panels (on its way back it shows on Empalme's; when it stops, La Granja's gets stuck).
+- [x] Check with a few days of recordings that the shuttle keeps to its timetable. From 16 to 27 December: 347 runs, one in ten reaching La Granja 2 minutes or more later than usual (usually 2.5 after its departure time; 9 at worst).
+- [ ] If the shuttle is often late, correct its time from live data. La Granja's panel won't do: it sticks at "2 min" while the shuttle waits at Empalme, but also once it has left. Treating it as "still at Empalme" made the answers worse or no better with every margin tried.
 - [ ] A test week on the platform, noting every miss and filming shots for the video.
 
 ## 2. The web
