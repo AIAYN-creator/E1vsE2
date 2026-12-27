@@ -40,7 +40,7 @@ The tests never touch the network: they use real panel responses saved in [`test
 | [`src/e1vse2/web.py`](../../src/e1vse2/web.py) | The web and the API, a WSGI app with no dependencies |
 | [`src/e1vse2/evidence.py`](../../src/e1vse2/evidence.py) | Analysis of the panel recordings |
 | [`app.py`](../../app.py) | The entry point Vercel looks for |
-| [`tools/`](../../tools/) | Recorder, checker, timetable updater and icon generator |
+| [`tools/`](../../tools/) | Recorder and its Windows installer, analysis of the recordings, check of the live web, timetable updater and icon generator |
 
 ## The web locally
 
