@@ -40,7 +40,7 @@ Los tests no tocan la red: usan respuestas reales del panel guardadas en [`tests
 | [`src/e1vse2/web.py`](../../src/e1vse2/web.py) | La web y la API, una app WSGI sin dependencias |
 | [`src/e1vse2/evidence.py`](../../src/e1vse2/evidence.py) | El análisis de las grabaciones de los paneles |
 | [`app.py`](../../app.py) | El punto de entrada que busca Vercel |
-| [`tools/`](../../tools/) | Grabador, comprobador, actualizador del horario y generador de iconos |
+| [`tools/`](../../tools/) | Grabador y su instalador para Windows, análisis de lo grabado, comprobación de la web, actualizador del horario y generador de iconos |
 
 ## La web en local
 

@@ -40,7 +40,7 @@ Els tests no toquen la xarxa: usen respostes reals del panell guardades a [`test
 | [`src/e1vse2/web.py`](../../src/e1vse2/web.py) | La web i l'API, una app WSGI sense dependències |
 | [`src/e1vse2/evidence.py`](../../src/e1vse2/evidence.py) | L'anàlisi de les gravacions dels panells |
 | [`app.py`](../../app.py) | El punt d'entrada que busca Vercel |
-| [`tools/`](../../tools/) | Gravador, comprovador, actualitzador de l'horari i generador d'icones |
+| [`tools/`](../../tools/) | Gravador i el seu instal·lador per a Windows, anàlisi del que s'ha gravat, comprovació de la web, actualitzador de l'horari i generador d'icones |
 
 ## La web en local
 
@@ -116,11 +116,11 @@ python tools/check.py     # quan vulgues: llig tot el que s'ha gravat i respon
 
 Les gravacions es guarden a `data/mediciones/`, un CSV per dia, i no es pugen a git.
 
-Per a gravar setmanes seguides, el millor és que la gravadora no depenga d'una terminal oberta. En Windows, este script la deixa com a tasca programada: arranca en iniciar sessió, sense finestra, i es torna a llançar cada 10 minuts si s'ha parat (si ja està gravant, no n'obri una altra):
+Per a gravar setmanes seguides, el millor és que el gravador no depenga d'una terminal oberta. En Windows, este script el deixa com a tasca programada: arranca en iniciar sessió, sense finestra, i es torna a llançar cada 10 minuts si s'ha parat (si ja està gravant, no n'obri un altre):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\install_recorder.ps1           # instal·lar o actualitzar
-powershell -ExecutionPolicy Bypass -File tools\install_recorder.ps1 -Quitar   # parar-la i esborrar-la
+powershell -ExecutionPolicy Bypass -File tools\install_recorder.ps1 -Quitar   # parar-lo i esborrar-lo
 ```
 
 Només grava amb l'ordinador encés i amb internet: si se suspén o es queda sense connexió, el buit es nota en `check.py` com «sin datos suficientes».
