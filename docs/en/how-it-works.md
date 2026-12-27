@@ -48,7 +48,7 @@ The timetable is extracted from the GTFS feed ([`src/e1vse2/gtfs.py`](../../src/
 
 ## What we know about the data
 
-- **Empalme's panel isn't always live.** Since the night of 21 December 2026 it has given Empalme 1 trams their timetabled time, and dropped late ones before they came. La Granja's still sees them. Over eight recorded days, using La Granja raises correct answers from 82% to 89% on the affected days and leaves them about the same, around 92%, on the others. The real passing time is also worked out from La Granja's panel, so the comparison favours it a little.
+- **Empalme's panel isn't always live.** Since the night of 21 December 2026 it has given Empalme 1 trams their timetabled time, and dropped late ones before they came. La Granja's still sees them. Over the days recorded from the 16th to the 26th, using La Granja raises correct answers from 83% to 91% on the affected days and leaves them about the same, around 92%, on the others. The real passing time is also worked out from La Granja's panel, so the comparison favours it a little.
 - **The shuttle on the panel.** Empalme's panel shows it while it returns from Lloma Llarga, from about 14 to 8 minutes before it leaves, and drops it once it waits at Empalme 2. So when a Lloma Llarga tram on the panel matches a timetabled departure, it is recognised as the shuttle.
 - **The shuttle is sometimes late.** Of 347 recorded runs, one in ten left about 2 minutes late or more. The app can't see that on the panels, so in those cases it gives the shuttle up for gone too soon.
 - **The timetable.** On weekdays the shuttle leaves Empalme at **:08, :28 and :48**, from 06:22 to 22:33. At weekends and on holidays, every 30 minutes for most of the day; early on Saturdays, every 40.
