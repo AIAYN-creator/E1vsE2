@@ -98,20 +98,22 @@ def time_from_la_granja(empalme: Iterable[Arrival], la_granja: Iterable[Arrival]
     """Empalme's panel with its Empalme 1 trams replaced by those La Granja is waiting for.
 
     A tram too close to La Granja to be still at Empalme is left out. If La Granja lists no
-    Empalme 1 tram at all, Empalme's panel is returned as it is.
+    Empalme 1 tram that is still at Empalme, Empalme's panel is returned as it is.
     """
 
     def from_empalme_1(tram: Arrival) -> bool:
         return tram.line == LINE and name_key(tram.destination) in EMPALME_1
 
     empalme = list(empalme)
-    coming = [t for t in la_granja if from_empalme_1(t) and t.minutes is not None]
+    coming = [
+        t
+        for t in la_granja
+        if from_empalme_1(t) and t.minutes is not None and t.minutes >= RUN_TO_LA_GRANJA
+    ]
     if not coming:
         return empalme
     return [t for t in empalme if not from_empalme_1(t)] + [
-        replace(t, wait=f"{t.minutes - RUN_TO_LA_GRANJA} min")
-        for t in coming
-        if t.minutes >= RUN_TO_LA_GRANJA
+        replace(t, wait=f"{t.minutes - RUN_TO_LA_GRANJA} min") for t in coming
     ]
 
 

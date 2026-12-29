@@ -5,7 +5,7 @@ import pytest
 
 from e1vse2.gtfs import Departure
 from e1vse2.metro import Arrival, parse
-from e1vse2.rule import Outcome, decide, name_key
+from e1vse2.rule import RUN_TO_LA_GRANJA, Outcome, decide, name_key, time_from_la_granja
 
 FIXTURES = Path(__file__).parent / "fixtures"
 NOW = datetime(2026, 12, 17, 8, 0)
@@ -144,6 +144,24 @@ def test_the_real_empalme_panel_against_a_shuttle():
     panel = parse((FIXTURES / "empalme.json").read_bytes())
     assert decide(panel, [shuttle(9)], NOW).platform == 1
     assert decide(panel, [shuttle(3)], NOW).platform == 2
+
+
+def test_la_granja_only_listing_a_tram_already_past_empalme_leaves_the_panel_as_it_is():
+    empalme = [tram("Mas del Rosari", 8), tram("Lloma Llarga", 5)]
+    la_granja = [tram("Mas del Rosari", RUN_TO_LA_GRANJA - 1)]
+    assert time_from_la_granja(empalme, la_granja) == empalme
+
+
+def test_la_granja_trams_too_close_are_left_out_but_later_ones_replace_the_panel():
+    empalme = [tram("Mas del Rosari", 8), tram("Lloma Llarga", 5)]
+    la_granja = [
+        tram("Mas del Rosari", RUN_TO_LA_GRANJA - 1),
+        tram("Fira València", RUN_TO_LA_GRANJA + 6),
+    ]
+    assert time_from_la_granja(empalme, la_granja) == [
+        tram("Lloma Llarga", 5),
+        tram("Fira València", 6),
+    ]
 
 
 def test_names_match_without_accents_or_punctuation():
