@@ -4,9 +4,20 @@ import re
 from datetime import datetime, timedelta
 from wsgiref.util import setup_testing_defaults
 
+import pytest
+
 from e1vse2.gtfs import Departure, TimetableError
 from e1vse2.metro import EMPALME, LA_GRANJA, Arrival, PanelError
-from e1vse2.web import BUNDLED_TIMETABLE, PANEL_TTL, App, Panel, describe_other, load_timetable, page
+from e1vse2.web import (
+    BUNDLED_TIMETABLE,
+    PANEL_TTL,
+    STALE_TTL,
+    App,
+    Panel,
+    describe_other,
+    load_timetable,
+    page,
+)
 
 NOW = datetime(2026, 12, 17, 8, 0)
 
@@ -279,3 +290,30 @@ def test_the_timetable_is_parsed_once_until_the_file_changes(tmp_path, monkeypat
     stat = timetable.stat()
     os.utime(timetable, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
     assert load_timetable(NOW) is not first
+
+
+def fake_fetch(fail):
+    def fetch(station_id):
+        if fail[0]:
+            raise PanelError("timed out")
+        return [Arrival("4", "Mas del Rosari", "9 min")] if station_id == EMPALME else []
+
+    return fetch
+
+
+def test_a_panel_that_stops_answering_keeps_its_last_reading_for_a_while():
+    fail, seconds = [False], [0.0]
+    panel = Panel(fake_fetch(fail), monotonic=lambda: seconds[0])
+    arrivals, read_at = panel.read(lambda: NOW)
+
+    fail[0], seconds[0] = True, STALE_TTL - 1
+    assert panel.read(lambda: NOW + timedelta(minutes=2)) == (arrivals, read_at)
+
+    seconds[0] = STALE_TTL
+    with pytest.raises(PanelError):
+        panel.read(lambda: NOW + timedelta(minutes=2))
+
+
+def test_a_panel_never_read_has_nothing_stale_to_offer():
+    with pytest.raises(PanelError):
+        Panel(fake_fetch([True]), monotonic=lambda: 0.0).read(lambda: NOW)
