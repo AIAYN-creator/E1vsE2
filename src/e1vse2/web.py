@@ -44,6 +44,10 @@ STATIC_TYPES = {
     "share.png": "image/png",
 }
 STATIC_CACHE = "public, max-age=86400"
+SECURITY_HEADERS = [
+    ("X-Content-Type-Options", "nosniff"),
+    ("Referrer-Policy", "no-referrer"),
+]
 
 
 def versioned(name: str) -> str:
@@ -162,6 +166,7 @@ class App:
                 ("Content-Type", STATIC_TYPES[name]),
                 ("Content-Length", str(len(body))),
                 ("Cache-Control", STATIC_CACHE),
+                *SECURITY_HEADERS,
             ]
             start_response("200 OK", headers)
             return [body]
@@ -182,15 +187,28 @@ class App:
             headers.append(("Cache-Control", CACHE_CONTROL))
         else:
             headers.append(("Cache-Control", "no-store"))
+        headers.extend(SECURITY_HEADERS)
         start_response(f"{status} {reason}", headers)
         return [body]
 
 
 def base_url(environ: dict) -> str:
-    """Where the page is served from, so links shared elsewhere can point back to it."""
-    scheme = environ.get("HTTP_X_FORWARDED_PROTO") or environ.get("wsgi.url_scheme", "http")
-    host = environ.get("HTTP_X_FORWARDED_HOST") or environ.get("HTTP_HOST", "localhost")
-    return f"{scheme.split(',')[0].strip()}://{host.split(',')[0].strip()}"
+    """Where the page is served from, so links shared elsewhere can point back to it.
+
+    PUBLIC_BASE_URL, when set, wins over anything the request claims. Otherwise the scheme
+    must be http or https (anything else, such as a forged "javascript", becomes https) and
+    the host is taken from the first forwarded value.
+    """
+    configured = os.environ.get("PUBLIC_BASE_URL", "").strip()
+    if configured:
+        return configured.rstrip("/")
+    proto = environ.get("HTTP_X_FORWARDED_PROTO") or environ.get("wsgi.url_scheme", "http")
+    scheme = proto.split(",")[0].strip().lower()
+    if scheme not in ("http", "https"):
+        scheme = "https"
+    host = environ.get("HTTP_X_FORWARDED_HOST") or environ.get("HTTP_HOST", "")
+    host = host.split(",")[0].strip() or "localhost"
+    return f"{scheme}://{host}"
 
 
 # Without JavaScript the <noscript> refresh reloads the page; with it, only the answer is

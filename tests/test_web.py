@@ -14,6 +14,7 @@ from e1vse2.web import (
     STALE_TTL,
     App,
     Panel,
+    base_url,
     describe_other,
     load_timetable,
     page,
@@ -326,3 +327,60 @@ def test_the_page_refreshes_itself_without_a_full_reload():
     assert 'fetch("/api/anden"' in script
     assert "textContent" in script
     assert "innerHTML" not in script
+
+
+def test_public_base_url_overrides_forwarded_headers(monkeypatch):
+    monkeypatch.setenv("PUBLIC_BASE_URL", "  https://e1vse2.com/  ")
+    environ = {"HTTP_HOST": "evil.example", "HTTP_X_FORWARDED_PROTO": "http"}
+    assert base_url(environ) == "https://e1vse2.com"
+
+
+def test_an_empty_public_base_url_is_ignored(monkeypatch):
+    monkeypatch.setenv("PUBLIC_BASE_URL", "   ")
+    assert base_url({"HTTP_HOST": "e1vse2.com", "HTTP_X_FORWARDED_PROTO": "https"}) == (
+        "https://e1vse2.com"
+    )
+
+
+def test_an_invalid_forwarded_proto_falls_back_to_https(monkeypatch):
+    monkeypatch.delenv("PUBLIC_BASE_URL", raising=False)
+    environ = {"HTTP_HOST": "e1vse2.com", "HTTP_X_FORWARDED_PROTO": "javascript"}
+    assert base_url(environ) == "https://e1vse2.com"
+
+
+def test_valid_forwarded_protos_are_used(monkeypatch):
+    monkeypatch.delenv("PUBLIC_BASE_URL", raising=False)
+    http = {"HTTP_HOST": "e1vse2.com", "HTTP_X_FORWARDED_PROTO": " HTTP , https"}
+    https = {"HTTP_HOST": "e1vse2.com", "HTTP_X_FORWARDED_PROTO": "https"}
+    assert base_url(http) == "http://e1vse2.com"
+    assert base_url(https) == "https://e1vse2.com"
+
+
+def test_the_first_forwarded_host_is_used(monkeypatch):
+    monkeypatch.delenv("PUBLIC_BASE_URL", raising=False)
+    environ = {
+        "HTTP_X_FORWARDED_PROTO": "https",
+        "HTTP_X_FORWARDED_HOST": " e1vse2.com , proxy.internal",
+        "HTTP_HOST": "x",
+    }
+    assert base_url(environ) == "https://e1vse2.com"
+
+
+def test_security_headers_are_on_every_kind_of_response(monkeypatch):
+    monkeypatch.delenv("PUBLIC_BASE_URL", raising=False)
+
+    def broken(station_id):
+        raise PanelError("timed out")
+
+    responses = [
+        get(make_app(), "/"),
+        get(make_app(), "/api/anden"),
+        get(make_app(), "/favicon.ico"),
+        get(make_app(), "/admin"),
+        get(make_app(fetch=broken), "/api/anden"),
+    ]
+    statuses = [status for status, _, _ in responses]
+    assert statuses == ["200 OK", "200 OK", "200 OK", "404 Not Found", "503 Service Unavailable"]
+    for status, headers, _ in responses:
+        assert headers["X-Content-Type-Options"] == "nosniff", status
+        assert headers["Referrer-Policy"] == "no-referrer", status
