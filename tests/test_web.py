@@ -5,7 +5,7 @@ from wsgiref.util import setup_testing_defaults
 
 from e1vse2.gtfs import Departure, TimetableError
 from e1vse2.metro import EMPALME, LA_GRANJA, Arrival, PanelError
-from e1vse2.web import BUNDLED_TIMETABLE, App, Panel, load_timetable
+from e1vse2.web import BUNDLED_TIMETABLE, PANEL_TTL, App, Panel, load_timetable
 
 NOW = datetime(2026, 12, 17, 8, 0)
 
@@ -186,3 +186,32 @@ def test_the_page_follows_the_system_colour_scheme():
     assert "@media (prefers-color-scheme: light)" in body
     assert '<meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">' in body
     assert '<meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">' in body
+
+
+def test_a_cached_panel_answers_from_when_it_was_read_not_from_now():
+    seconds = [0.0]
+    wall = [NOW]
+    app = App(
+        panel=Panel(
+            lambda station_id: (
+                [Arrival("4", "Mas del Rosari", "9 min")] if station_id == EMPALME else []
+            ),
+            monotonic=lambda: seconds[0],
+        ),
+        timetable=lambda now: FakeTimetable(),
+        clock=lambda: wall[0],
+    )
+    _, first = app.answer()
+    assert first["checked_at"] == "08:00:00"
+    assert first["first"]["leaves"] == "08:09"
+
+    seconds[0], wall[0] = 19.0, NOW + timedelta(seconds=59)
+    _, cached = app.answer()
+    assert cached["checked_at"] == "08:00:00"
+    assert cached["first"] == first["first"]
+
+    seconds[0], wall[0] = PANEL_TTL + 40, NOW + timedelta(seconds=60)
+    _, fresh = app.answer()
+    assert fresh["checked_at"] == "08:01:00"
+    assert fresh["first"]["leaves"] == "08:10"
+

@@ -60,18 +60,37 @@ SHARE_TEXT = "De qué andén de Empalme sale el próximo tranvía a Campus, al m
 
 
 class Panel:
-    """What is about to leave Empalme, fetched at most once every PANEL_TTL seconds."""
+    """What is about to leave Empalme, fetched at most once every PANEL_TTL seconds.
 
-    def __init__(self, fetch: Callable[[int], list[Arrival]] = metro.fetch, ttl: float = PANEL_TTL):
-        self.fetch, self.ttl = fetch, ttl
+    It also remembers the wall-clock time the panel was actually read, so a cached answer
+    says when it was really checked instead of pretending it was just now.
+    """
+
+    def __init__(
+        self,
+        fetch: Callable[[int], list[Arrival]] = metro.fetch,
+        ttl: float = PANEL_TTL,
+        monotonic: Callable[[], float] = time.monotonic,
+    ):
+        self.fetch, self.ttl, self.monotonic = fetch, ttl, monotonic
         self.value: list[Arrival] | None = None
         self.fetched_at = float("-inf")
+        self.read_at: datetime | None = None
 
-    def get(self, monotonic: Callable[[], float] = time.monotonic) -> list[Arrival]:
+    def get(self, monotonic: Callable[[], float] | None = None) -> list[Arrival]:
+        monotonic = monotonic or self.monotonic
         if self.value is None or monotonic() - self.fetched_at >= self.ttl:
             self.value = leaving_empalme(self.fetch)
             self.fetched_at = monotonic()
+            self.read_at = None
         return self.value
+
+    def read(self, clock: Callable[[], datetime]) -> tuple[list[Arrival], datetime]:
+        """The arrivals and the wall-clock time the panel was fetched (not the time of asking)."""
+        arrivals = self.get()
+        if self.read_at is None:
+            self.read_at = clock()
+        return arrivals, self.read_at
 
 
 def load_timetable(now: datetime) -> Timetable:
@@ -94,14 +113,15 @@ class App:
         self.clock = clock
 
     def answer(self) -> tuple[int, dict]:
-        now = self.clock()
         try:
-            empalme = self.panel.get()
+            empalme, now = self.panel.read(self.clock)
         except PanelError as error:
             return 503, {
                 "outcome": "error",
                 "message": f"No puedo leer el panel de Empalme: {error}",
             }
+        # Everything is judged at the moment the panel was read, so a cached panel does not
+        # make its trams look later than they are, nor claim it was checked just now.
         try:
             shuttle = self.timetable(now).upcoming(now)
         except TimetableError as error:
