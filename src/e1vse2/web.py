@@ -93,11 +93,22 @@ class Panel:
         return arrivals, self.read_at
 
 
+_timetable_cache: dict[Path, tuple[int, Timetable]] = {}
+
+
 def load_timetable(now: datetime) -> Timetable:
-    """The timetable shipped inside the package, or a downloaded one if it is missing."""
-    path = Path(os.environ.get("E1VSE2_TIMETABLE", BUNDLED_TIMETABLE))
+    """The timetable shipped inside the package, or a downloaded one if it is missing.
+
+    The file is parsed once and kept in memory until it changes on disk.
+    """
+    path = Path(os.environ.get("E1VSE2_TIMETABLE", BUNDLED_TIMETABLE)).resolve()
     if path.exists():
-        return Timetable(json.loads(path.read_text(encoding="utf-8")))
+        mtime = path.stat().st_mtime_ns
+        cached = _timetable_cache.get(path)
+        if cached is None or cached[0] != mtime:
+            timetable = Timetable(json.loads(path.read_text(encoding="utf-8")))
+            cached = _timetable_cache[path] = (mtime, timetable)
+        return cached[1]
     return gtfs.load(now, folder=Path(tempfile.gettempdir()) / "e1vse2")
 
 
