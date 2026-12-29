@@ -34,6 +34,14 @@
 
 At Empalme, the line 4 tram to Lloma Llarga leaves from **Empalme 2**, and every other one from **Empalme 1**. Either takes you to Campus, but the display at Empalme 1 doesn't show the trams at Empalme 2. Off the metro, you can't tell which platform to head for.
 
+## In action
+
+At **13:37**, the display board at Empalme did not list any tram to Vicent Andrés Estellés. E1vsE2 showed **Empalme 1 · 13:38** — and it departed on that exact minute.
+
+| Empalme display (13:37) | E1vsE2 (13:37:38) |
+|---|---|
+| ![Empalme next-trains display at 13:37, listing Fira Valencia and Mas del Rosari but not Vicent Andrés Estellés](docs/assets/empalme-panel.jpg) | ![E1vsE2 screenshot showing Empalme 1 for Vicent Andrés Estellés, departing at 13:38](docs/assets/e1vse2-1338.png) |
+
 ## How it works
 
 It compares when the next tram leaves Empalme from each platform and tells you the first one you can still catch:

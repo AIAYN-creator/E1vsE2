@@ -34,6 +34,14 @@
 
 A Empalme, el tramvia de la línia 4 cap a Lloma Llarga ix d'**Empalme 2**, i la resta, d'**Empalme 1**. Per a anar a Campus val qualsevol, però el lluminós d'Empalme 1 no anuncia els d'Empalme 2. Quan baixes del metro no saps a quina andana anar.
 
+## En acció
+
+A les **13:37**, el lluminós d'Empalme no anunciava cap tramvia a Vicent Andrés Estellés. E1vsE2 va marcar **Empalme 1 · 13:38** — i va eixir a eixe minut exacte.
+
+| Panell d'Empalme (13:37) | E1vsE2 (13:37:38) |
+|---|---|
+| ![Panell de pròxims trens a Empalme a les 13:37, amb Fira Valencia i Mas del Rosari i sense Vicent Andrés Estellés](docs/assets/empalme-panel.jpg) | ![Captura d'E1vsE2 que marca Empalme 1 per a Vicent Andrés Estellés, amb eixida a les 13:38](docs/assets/e1vse2-1338.png) |
+
 ## Com ho resol
 
 Compara quan ix d'Empalme el pròxim tramvia de cada andana i et diu el primer a què arribes a temps:
