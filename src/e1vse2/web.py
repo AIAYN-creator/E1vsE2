@@ -32,6 +32,7 @@ from e1vse2.metro import Arrival, PanelError
 from e1vse2.rule import Outcome, decide
 
 PANEL_TTL = 20.0
+STALE_TTL = 120.0
 CACHE_CONTROL = "public, max-age=0, s-maxage=20, stale-while-revalidate=10"
 BUNDLED_TIMETABLE = Path(__file__).resolve().parent / "data" / "lloma-llarga.json"
 STATIC = Path(__file__).resolve().parent / "static"
@@ -64,6 +65,9 @@ class Panel:
 
     It also remembers the wall-clock time the panel was actually read, so a cached answer
     says when it was really checked instead of pretending it was just now.
+
+    If Metrovalencia stops answering, the last good reading is kept for up to STALE_TTL
+    seconds after it was fetched, still saying when it was really read.
     """
 
     def __init__(
@@ -71,8 +75,10 @@ class Panel:
         fetch: Callable[[int], list[Arrival]] = metro.fetch,
         ttl: float = PANEL_TTL,
         monotonic: Callable[[], float] = time.monotonic,
+        stale_ttl: float = STALE_TTL,
     ):
         self.fetch, self.ttl, self.monotonic = fetch, ttl, monotonic
+        self.stale_ttl = stale_ttl
         self.value: list[Arrival] | None = None
         self.fetched_at = float("-inf")
         self.read_at: datetime | None = None
@@ -80,7 +86,13 @@ class Panel:
     def get(self, monotonic: Callable[[], float] | None = None) -> list[Arrival]:
         monotonic = monotonic or self.monotonic
         if self.value is None or monotonic() - self.fetched_at >= self.ttl:
-            self.value = leaving_empalme(self.fetch)
+            try:
+                value = leaving_empalme(self.fetch)
+            except PanelError:
+                if self.read_at is None or monotonic() - self.fetched_at >= self.stale_ttl:
+                    raise
+                return self.value
+            self.value = value
             self.fetched_at = monotonic()
             self.read_at = None
         return self.value
