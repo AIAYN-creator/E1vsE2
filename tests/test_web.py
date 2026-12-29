@@ -317,3 +317,12 @@ def test_a_panel_that_stops_answering_keeps_its_last_reading_for_a_while():
 def test_a_panel_never_read_has_nothing_stale_to_offer():
     with pytest.raises(PanelError):
         Panel(fake_fetch([True]), monotonic=lambda: 0.0).read(lambda: NOW)
+
+
+def test_the_page_refreshes_itself_without_a_full_reload():
+    body = page(platform_payload())
+    assert '<noscript><meta http-equiv="refresh" content="30"></noscript>' in body
+    script = body.split("<script>", 1)[1].split("</script>", 1)[0]
+    assert 'fetch("/api/anden"' in script
+    assert "textContent" in script
+    assert "innerHTML" not in script

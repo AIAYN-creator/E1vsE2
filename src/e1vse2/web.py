@@ -193,6 +193,60 @@ def base_url(environ: dict) -> str:
     return f"{scheme.split(',')[0].strip()}://{host.split(',')[0].strip()}"
 
 
+# Without JavaScript the <noscript> refresh reloads the page; with it, only the answer is
+# fetched, and a failed fetch keeps the last good screen instead of flashing an error page.
+REFRESH_SCRIPT = """
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const leaves = (tram) => (tram ? tram.leaves : "");
+  async function refresh() {
+    let data;
+    try {
+      const res = await fetch("/api/anden", { cache: "no-store" });
+      if (!res.ok) return;
+      data = await res.json();
+    } catch {
+      return;
+    }
+    let number, headline, detail, other = "";
+    if (data.outcome === "platform") {
+      number = String(data.platform);
+      headline = "Empalme " + number;
+      detail = data.first ? data.first.destination + ", sale a las " + leaves(data.first) : "";
+      const otherPlatform = data.platform === 1 ? 2 : 1;
+      const tram = data["empalme_" + otherPlatform];
+      if (tram) other = "El otro: Empalme " + otherPlatform + ", sale a las " + leaves(tram);
+    } else if (data.outcome === "tie") {
+      number = "1 o 2";
+      headline = "Empalme 1 o 2";
+      detail = data.message || "";
+    } else {
+      number = "?";
+      headline = "No lo s\\u00e9";
+      detail = data.message || "";
+    }
+    document.title = headline + " · E1vsE2";
+    $("h1.platform").setAttribute("aria-label", headline);
+    const big = $(".number");
+    big.textContent = number;
+    big.classList.toggle("number--tie", number.includes(" "));
+    $(".detail").textContent = detail;
+    let line = $(".other");
+    if (other && !line) {
+      line = document.createElement("p");
+      line.className = "small other";
+      $(".detail").after(line);
+    }
+    if (other) line.textContent = other;
+    else if (line) line.remove();
+    $(".checked").textContent =
+      "Comprobado a las " + (data.checked_at || "") + ". Se actualiza solo.";
+  }
+  setInterval(refresh, 30000);
+})();
+"""
+
+
 def page(payload: dict, base: str = "") -> str:
     """The page: the platform as big as the screen allows, and one line of detail."""
     other = ""
@@ -217,7 +271,7 @@ def page(payload: dict, base: str = "") -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="30">
+<noscript><meta http-equiv="refresh" content="30"></noscript>
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">
@@ -255,9 +309,11 @@ def page(payload: dict, base: str = "") -> str:
   <h1 class="platform" aria-label="{html.escape(headline)}">
     <span class="word">Empalme</span><span class="{number_class}">{html.escape(number)}</span>
   </h1>
-  <p>{html.escape(detail)}</p>
-{other_line}  <p class="small">Comprobado a las {html.escape(checked)}. Se actualiza solo.</p>
+  <p class="detail">{html.escape(detail)}</p>
+{other_line}  <p class="small checked">\
+Comprobado a las {html.escape(checked)}. Se actualiza solo.</p>
 </main>
+<script>{REFRESH_SCRIPT}</script>
 </body>
 </html>
 """
