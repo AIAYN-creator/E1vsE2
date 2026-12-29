@@ -172,10 +172,12 @@ def base_url(environ: dict) -> str:
 
 def page(payload: dict, base: str = "") -> str:
     """The page: the platform as big as the screen allows, and one line of detail."""
+    other = ""
     if payload.get("outcome") == Outcome.PLATFORM.value:
         number = str(payload["platform"])
         headline = f"Empalme {number}"
         detail = describe_first(payload)
+        other = describe_other(payload)
     elif payload.get("outcome") == Outcome.TIE.value:
         number = "1 o 2"
         headline = "Empalme 1 o 2"
@@ -185,6 +187,7 @@ def page(payload: dict, base: str = "") -> str:
         headline = "No lo sé"
         detail = payload.get("message", "")
     checked = payload.get("checked_at", "")
+    other_line = f'  <p class="small other">{html.escape(other)}</p>\n' if other else ""
     number_class = "number number--tie" if " " in number else "number"
     return f"""<!doctype html>
 <html lang="es">
@@ -230,7 +233,7 @@ def page(payload: dict, base: str = "") -> str:
     <span class="word">Empalme</span><span class="{number_class}">{html.escape(number)}</span>
   </h1>
   <p>{html.escape(detail)}</p>
-  <p class="small">Comprobado a las {html.escape(checked)}. Se actualiza solo.</p>
+{other_line}  <p class="small">Comprobado a las {html.escape(checked)}. Se actualiza solo.</p>
 </main>
 </body>
 </html>
@@ -242,6 +245,17 @@ def describe_first(payload: dict) -> str:
     if not first:
         return ""
     return f"{first['destination']}, sale a las {first['leaves']}"
+
+
+def describe_other(payload: dict) -> str:
+    """The tram from the platform that was not chosen, for whoever would rather wait for it."""
+    if payload.get("outcome") != Outcome.PLATFORM.value:
+        return ""
+    other_platform = 2 if payload.get("platform") == 1 else 1
+    other = payload.get(f"empalme_{other_platform}") or {}
+    if not other:
+        return ""
+    return f"El otro: Empalme {other_platform}, sale a las {other['leaves']}"
 
 
 app = App()
