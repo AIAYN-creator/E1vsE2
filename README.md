@@ -34,6 +34,14 @@
 
 En Empalme, el tranvía de la línea 4 hacia Lloma Llarga sale de **Empalme 2**, y el resto, de **Empalme 1**. Para ir a Campus vale cualquiera, pero el luminoso de Empalme 1 no anuncia los de Empalme 2. Al bajar del metro no sabes a qué andén ir.
 
+## En acción
+
+A las **13:37**, el luminoso de Empalme no anunciaba ningún tranvía a Vicent Andrés Estellés. E1vsE2 marcó **Empalme 1 · 13:38** — y salió a ese minuto exacto.
+
+| Panel de Empalme (13:37) | E1vsE2 (13:37:38) |
+|---|---|
+| ![Panel de próximos trenes en Empalme a las 13:37, con Fira Valencia y Mas del Rosari y sin Vicent Andrés Estellés](docs/assets/empalme-panel.jpg) | ![Captura de E1vsE2 que marca Empalme 1 para Vicent Andrés Estellés, con salida a las 13:38](docs/assets/e1vse2-1338.png) |
+
 ## Cómo lo resuelve
 
 Compara cuándo sale de Empalme el próximo tranvía de cada andén y te dice el primero al que llegas a tiempo:
