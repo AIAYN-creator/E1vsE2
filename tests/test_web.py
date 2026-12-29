@@ -1,4 +1,5 @@
 import json
+import os
 import re
 from datetime import datetime, timedelta
 from wsgiref.util import setup_testing_defaults
@@ -263,3 +264,18 @@ def test_the_other_platform_is_left_out_when_nothing_leaves_from_it():
     assert describe_other(payload) == ""
     assert 'class="small other"' not in page(payload)
     assert describe_other({"outcome": "tie", "empalme_1": {"leaves": "08:04"}}) == ""
+
+
+def test_the_timetable_is_parsed_once_until_the_file_changes(tmp_path, monkeypatch):
+    from e1vse2 import web
+
+    timetable = tmp_path / "timetable.json"
+    timetable.write_text(BUNDLED_TIMETABLE.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setenv("E1VSE2_TIMETABLE", str(timetable))
+    monkeypatch.setattr(web, "_timetable_cache", {})
+    first = load_timetable(NOW)
+    assert load_timetable(NOW) is first
+
+    stat = timetable.stat()
+    os.utime(timetable, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
+    assert load_timetable(NOW) is not first
