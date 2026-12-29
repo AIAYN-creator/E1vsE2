@@ -5,7 +5,7 @@ from wsgiref.util import setup_testing_defaults
 
 from e1vse2.gtfs import Departure, TimetableError
 from e1vse2.metro import EMPALME, LA_GRANJA, Arrival, PanelError
-from e1vse2.web import BUNDLED_TIMETABLE, PANEL_TTL, App, Panel, load_timetable, page
+from e1vse2.web import BUNDLED_TIMETABLE, PANEL_TTL, App, Panel, describe_other, load_timetable, page
 
 NOW = datetime(2026, 12, 17, 8, 0)
 
@@ -234,3 +234,32 @@ def test_only_a_real_doubt_shows_a_question_mark():
         body = page(payload)
         assert '<span class="number">?</span>' in body, payload["outcome"]
         assert "<title>No lo sé · E1vsE2</title>" in body, payload["outcome"]
+
+
+def platform_payload(empalme_1=None, empalme_2=None, platform=2):
+    first = {"destination": "Ll. Llarga - Terramelar", "leaves": "08:04"}
+    return {
+        "outcome": "platform",
+        "platform": platform,
+        "message": f"EMPALME {platform}",
+        "first": first,
+        "empalme_1": empalme_1,
+        "empalme_2": empalme_2,
+        "checked_at": "08:00:00",
+    }
+
+
+def test_the_other_platform_is_shown_discreetly():
+    payload = platform_payload(
+        empalme_1={"destination": "Mas del Rosari", "leaves": "08:09"},
+        empalme_2={"destination": "Ll. Llarga - Terramelar", "leaves": "08:04"},
+    )
+    assert describe_other(payload) == "El otro: Empalme 1, sale a las 08:09"
+    assert '<p class="small other">El otro: Empalme 1, sale a las 08:09</p>' in page(payload)
+
+
+def test_the_other_platform_is_left_out_when_nothing_leaves_from_it():
+    payload = platform_payload(empalme_2={"destination": "X", "leaves": "08:04"})
+    assert describe_other(payload) == ""
+    assert 'class="small other"' not in page(payload)
+    assert describe_other({"outcome": "tie", "empalme_1": {"leaves": "08:04"}}) == ""
