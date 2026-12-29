@@ -176,11 +176,16 @@ def page(payload: dict, base: str = "") -> str:
         number = str(payload["platform"])
         headline = f"Empalme {number}"
         detail = describe_first(payload)
+    elif payload.get("outcome") == Outcome.TIE.value:
+        number = "1 o 2"
+        headline = "Empalme 1 o 2"
+        detail = payload.get("message", "")
     else:
         number = "?"
         headline = "No lo sé"
         detail = payload.get("message", "")
     checked = payload.get("checked_at", "")
+    number_class = "number number--tie" if " " in number else "number"
     return f"""<!doctype html>
 <html lang="es">
 <head>
@@ -214,6 +219,7 @@ def page(payload: dict, base: str = "") -> str:
   .platform {{ margin: 0 0 1rem; font-weight: 800; line-height: .9; text-transform: uppercase; }}
   .word {{ display: block; font-size: min(17vw, 6rem); letter-spacing: .02em; }}
   .number {{ display: block; font-size: min(62vw, 20rem); }}
+  .number--tie {{ font-size: min(24vw, 9rem); white-space: nowrap; }}
   p {{ margin: .5rem 1.5rem; }}
   .small {{ opacity: .6; font-size: .9rem; }}
 </style>
@@ -221,7 +227,7 @@ def page(payload: dict, base: str = "") -> str:
 <body>
 <main>
   <h1 class="platform" aria-label="{html.escape(headline)}">
-    <span class="word">Empalme</span><span class="number">{html.escape(number)}</span>
+    <span class="word">Empalme</span><span class="{number_class}">{html.escape(number)}</span>
   </h1>
   <p>{html.escape(detail)}</p>
   <p class="small">Comprobado a las {html.escape(checked)}. Se actualiza solo.</p>

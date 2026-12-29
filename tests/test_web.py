@@ -5,7 +5,7 @@ from wsgiref.util import setup_testing_defaults
 
 from e1vse2.gtfs import Departure, TimetableError
 from e1vse2.metro import EMPALME, LA_GRANJA, Arrival, PanelError
-from e1vse2.web import BUNDLED_TIMETABLE, PANEL_TTL, App, Panel, load_timetable
+from e1vse2.web import BUNDLED_TIMETABLE, PANEL_TTL, App, Panel, load_timetable, page
 
 NOW = datetime(2026, 12, 17, 8, 0)
 
@@ -215,3 +215,22 @@ def test_a_cached_panel_answers_from_when_it_was_read_not_from_now():
     assert fresh["checked_at"] == "08:01:00"
     assert fresh["first"]["leaves"] == "08:10"
 
+
+def test_a_tie_shows_both_platforms():
+    _, _, body = get(make_app(panel=[("Mas del Rosari", 9)], shuttle=[9]), "/")
+    assert '<span class="number number--tie">1 o 2</span>' in body
+    assert "<title>Empalme 1 o 2 · E1vsE2</title>" in body
+    assert "cualquiera de los dos te vale" in body
+    assert "No lo sé" not in body
+    assert ">?</span" not in body
+
+
+def test_only_a_real_doubt_shows_a_question_mark():
+    for payload in [
+        {"outcome": "unknown_platform", "message": "No lo sé: el próximo va a «X»"},
+        {"outcome": "no_trams", "message": "No lo sé: no veo ningún tranvía"},
+        {"outcome": "error", "message": "No puedo leer el panel de Empalme"},
+    ]:
+        body = page(payload)
+        assert '<span class="number">?</span>' in body, payload["outcome"]
+        assert "<title>No lo sé · E1vsE2</title>" in body, payload["outcome"]
