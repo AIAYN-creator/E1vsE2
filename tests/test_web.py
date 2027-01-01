@@ -178,6 +178,20 @@ def test_the_page_carries_icons_and_a_share_preview_on_its_own_address():
     assert '<meta name="twitter:card" content="summary_large_image">' in body
 
 
+def test_the_page_can_be_installed_as_an_app():
+    status, headers, body = get(make_app(), "/manifest.webmanifest")
+    assert status == "200 OK"
+    assert headers["Content-Type"] == "application/manifest+json; charset=utf-8"
+    manifest = json.loads(body)
+    assert manifest["name"] == manifest["short_name"] == "E1vsE2"
+    assert manifest["display"] == "standalone"
+    assert manifest["start_url"] == "/"
+    for icon in manifest["icons"]:
+        assert get(make_app(), icon["src"])[0] == "200 OK"
+    link = r'<link rel="manifest" href="/manifest\.webmanifest\?v=[0-9a-f]{10}">'
+    assert re.search(link, page(platform_payload()))
+
+
 def test_icon_urls_change_when_the_drawing_changes(tmp_path, monkeypatch):
     from e1vse2 import web
 

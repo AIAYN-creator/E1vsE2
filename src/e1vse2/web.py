@@ -44,6 +44,7 @@ STATIC_TYPES = {
     "icon-512.png": "image/png",
     "share.png": "image/png",
     "refresh.js": "text/javascript; charset=utf-8",
+    "manifest.webmanifest": "application/manifest+json; charset=utf-8",
 }
 STATIC_CACHE = "public, max-age=86400"
 SECURITY_HEADERS = [
@@ -250,6 +251,7 @@ def page(payload: dict, base: str = "") -> str:
 <link rel="icon" href="{versioned("favicon.ico")}" sizes="48x48">
 <link rel="icon" href="{versioned("favicon.svg")}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{versioned("apple-touch-icon.png")}">
+<link rel="manifest" href="{versioned("manifest.webmanifest")}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{SHARE_TITLE}">
 <meta property="og:description" content="{SHARE_TEXT}">
