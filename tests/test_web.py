@@ -340,6 +340,19 @@ def test_the_refresh_script_is_served_as_javascript():
     assert len(body.encode()) == int(headers["Content-Length"])
 
 
+def test_the_script_rests_while_hidden_and_refreshes_on_return():
+    _, _, script = get(make_app(), "/refresh.js")
+    assert "if (document.hidden) return;" in script
+    assert 'addEventListener("visibilitychange"' in script
+    assert "if (!document.hidden) refresh();" in script
+
+
+def test_new_answers_are_announced_politely_but_not_every_check():
+    body = page(platform_payload())
+    assert '<main aria-live="polite">' in body
+    assert '<p class="small checked" aria-live="off">' in body
+
+
 def test_the_content_security_policy_forbids_inline_scripts():
     _, headers, _ = get(make_app(), "/")
     policy = dict(d.strip().split(" ", 1) for d in headers["Content-Security-Policy"].split(";"))
