@@ -5,6 +5,8 @@ A plain WSGI app with nothing but the standard library, so the same code runs on
 
     /            the page: the platform, big, and nothing else that matters
     /api/anden   the JSON the CLI prints with --json
+    /health      whether this process is up, without asking Metrovalencia
+    /qr          where printed QR codes point: a redirect that can change without reprinting
 
 Metrovalencia is asked at most once every PANEL_TTL seconds per running instance, and responses
 carry s-maxage so a CDN in front can serve everyone else from its cache.
@@ -244,7 +246,11 @@ class App:
             ]
             start_response("200 OK", headers)
             return [body]
-        if path == "/api/anden":
+        if path == "/health":
+            status, body, content_type = 200, b'{"status": "ok"}', "application/json"
+        elif path == "/qr":
+            status, body, content_type = 302, b"", "text/plain; charset=utf-8"
+        elif path == "/api/anden":
             status, payload = self.answer()
             body = json.dumps(payload).encode()
             content_type = "application/json"
@@ -256,14 +262,21 @@ class App:
         else:
             status, body, content_type = 404, b"No existe.", "text/plain; charset=utf-8"
 
-        reason = {200: "OK", 404: "Not Found", 503: "Service Unavailable"}[status]
+        reason = {
+            200: "OK",
+            302: "Found",
+            404: "Not Found",
+            503: "Service Unavailable",
+        }[status]
         headers = [("Content-Type", content_type), ("Content-Length", str(len(body)))]
-        if status == 200:
+        if status == 200 and path != "/health":
             headers.append(("Cache-Control", CACHE_CONTROL))
         else:
             headers.append(("Cache-Control", "no-store"))
         if path == "/":
             headers.append(("Vary", "Accept-Language"))
+        if path == "/qr":
+            headers.append(("Location", "/"))
         headers.extend(SECURITY_HEADERS)
         start_response(f"{status} {reason}", headers)
         return [body]
