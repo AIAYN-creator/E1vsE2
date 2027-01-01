@@ -13,8 +13,8 @@
 
 - [x] El motor s'escriu en Python, sense dependències.
 - [x] La web s'allotja a Vercel fins al febrer de 2027 i després en un servidor propi. Cal un servidor perquè el navegador no pot llegir el panell de Metrovalencia (les seues capçaleres CORS estan mal), i en Python és el mateix motor de la CLI. Cloudflare es descarta perquè LaLiga bloqueja les seues IP durant els partits.
-- [ ] Confirmar que **tots** els tramvies a **Vicent Andrés Estellés** ixen d'Empalme 1. Un usuari habitual ho confirma, i les gravacions d'abans de l'avaria del panell també: 169 de 170 del 16 al 20 de desembre, i el que falta coincidix amb una estona en què el panell d'Empalme es va quedar congelat. Des del 21 eixe panell ja no servix per a comprovar-ho; ara es grava Palau de Congressos, la parada anterior, per on passen els d'Empalme 1.
-- [ ] Veure de quina andana ixen els tramvies **Beterò → Lloma Llarga** que passen per Empalme sense començar-hi (a les 05:50 i a les 07:09 en dies feiners, a les 05:45 els dissabtes i a les 08:06 els diumenges). Les gravacions confirmen que passen, però no l'andana. El més probable és que siga Empalme 1, perquè venen de darrere. Fins a saber-ho, l'app diu «no ho sé» quan són els següents.
+- [ ] Confirmar que **tots** els tramvies a **Vicent Andrés Estellés** ixen d'Empalme 1. Un usuari habitual ho confirma, i les gravacions d'abans de l'avaria del panell també: 169 de 170 del 16 al 20 de desembre, i el que falta coincidix amb una estona en què el panell d'Empalme es va quedar congelat. Des del 21 eixe panell ja no servix per a comprovar-ho; ara es grava Palau de Congressos, la parada anterior, per on passen els d'Empalme 1: del 27 de desembre a l'1 de gener, els 163 que es van poder comprovar havien passat per allí.
+- [ ] Veure de quina andana ixen els tramvies **Beterò → Lloma Llarga** que passen per Empalme sense començar-hi (a les 05:50 i a les 07:09 en dies feiners, a les 05:47 en els feiners de Nadal, a les 05:45 els dissabtes i a les 08:06 els diumenges i festius). Les gravacions confirmen que passen, però no l'andana. A Palau de Congressos, la parada anterior, els quatre que van coincidir amb les seues gravacions apareixen just abans d'Empalme: cap a les 05:46 el 28, el 30 i el 31 de desembre, i a les 08:04 l'1 de gener. La llançadora no hi apareix mai. Així que venen de darrere, com els d'Empalme 1, i el més probable és que eixa siga la seua andana. **Falta veure-ho a l'andana** abans de llevar el «no ho sé» de [`rule.py`](../../src/e1vse2/rule.py); fins aleshores, l'app ho diu quan són els següents.
 
 Les dues es comproven amb [`tools/check.py`](development.md#comprovar-les-suposicions-amb-dades).
 
@@ -25,9 +25,11 @@ Les dues es comproven amb [`tools/check.py`](development.md#comprovar-les-suposi
 - [x] Davant del dubte, dir-ho: andana sense confirmar, o dos tramvies quasi alhora des d'andanes diferents.
 - [x] Tests amb respostes reals del panell guardades, sense tocar la xarxa.
 - [x] Respondre també de nit, quan els tramvies passen cada 20 minuts o més.
-- [x] Comprovar amb uns quants dies de gravació que la llançadora complix l'horari. Del 16 al 27 de desembre: 347 viatges, i un de cada deu va arribar a La Granja 2 minuts o més tard del normal (el normal són 2,5 des de la seua hora d'eixida; el que més, 9).
+- [x] Comprovar amb uns quants dies de gravació que la llançadora complix l'horari. Del 16 de desembre a l'1 de gener: 515 viatges, i el 9 % va arribar a La Granja 2 minuts o més tard del normal (el normal són 2,5 des de la seua hora d'eixida; el que més, 9).
 - [ ] Si la llançadora es retarda sovint, corregir-ne l'hora amb dades en directe. Amb el panell de La Granja no es pot: la deixa clavada en «2 min» mentre espera a Empalme, però també quan ja ha eixit. Tractar-la com «encara a Empalme» va empitjorar els encerts o els va deixar igual amb tots els marges provats.
-- [ ] Mesurar els encerts amb Palau de Congressos com a referència independent de La Granja, i veure amb el panell de Campus quina andana deixa abans allí.
+- [x] Veure amb el panell de Campus quina andana deixa abans allí: la del tramvia que ix primer. Des de La Granja, les dues [tarden més o menys el mateix](how-it-works.md#el-que-sabem-de-les-dades).
+- [x] Comprovar si els 3 minuts d'Empalme 1 a La Granja canvien segons l'hora: no hi ha diferències clares, així que es queden. Falta repetir-ho amb Palau de Congressos en feiners normals, perquè de moment només s'ha gravat per Nadal.
+- [ ] Mesurar els encerts amb Palau de Congressos com a referència independent de La Granja.
 - [ ] Una setmana de prova a l'andana, apuntant cada fallada i gravant preses per al vídeo.
 
 ## 2. La web
