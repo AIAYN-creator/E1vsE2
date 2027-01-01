@@ -168,6 +168,24 @@ def test_serving_a_file_never_asks_metrovalencia():
     assert status == "200 OK"
 
 
+def test_health_and_qr_answer_without_asking_anyone():
+    def broken(*args):
+        raise AssertionError("the panel or the timetable was asked")
+
+    app = make_app(fetch=broken, timetable=broken)
+    status, headers, body = get(app, "/health")
+    assert status == "200 OK"
+    assert headers["Content-Type"] == "application/json"
+    assert headers["Cache-Control"] == "no-store"
+    assert json.loads(body) == {"status": "ok"}
+
+    status, headers, body = get(app, "/qr")
+    assert status == "302 Found"
+    assert headers["Location"] == "/"
+    assert headers["Cache-Control"] == "no-store"
+    assert body == ""
+
+
 def test_only_known_files_are_served():
     status, _, _ = get(make_app(), "/../pyproject.toml")
     assert status == "404 Not Found"
@@ -502,11 +520,21 @@ def test_security_headers_are_on_every_kind_of_response(monkeypatch):
         get(make_app(), "/"),
         get(make_app(), "/api/anden"),
         get(make_app(), "/favicon.ico"),
+        get(make_app(), "/health"),
+        get(make_app(), "/qr"),
         get(make_app(), "/admin"),
         get(make_app(fetch=broken), "/api/anden"),
     ]
     statuses = [status for status, _, _ in responses]
-    assert statuses == ["200 OK", "200 OK", "200 OK", "404 Not Found", "503 Service Unavailable"]
+    assert statuses == [
+        "200 OK",
+        "200 OK",
+        "200 OK",
+        "200 OK",
+        "302 Found",
+        "404 Not Found",
+        "503 Service Unavailable",
+    ]
     for status, headers, _ in responses:
         assert headers["X-Content-Type-Options"] == "nosniff", status
         assert headers["Referrer-Policy"] == "no-referrer", status
