@@ -274,12 +274,12 @@ def page(payload: dict, base: str = "") -> str:
 </style>
 </head>
 <body>
-<main>
+<main aria-live="polite">
   <h1 class="platform" aria-label="{html.escape(headline)}">
     <span class="word">Empalme</span><span class="{number_class}">{html.escape(number)}</span>
   </h1>
   <p class="detail">{html.escape(detail)}</p>
-{other_line}  <p class="small checked">\
+{other_line}  <p class="small checked" aria-live="off">\
 Comprobado a las {html.escape(checked)}. Se actualiza solo.</p>
 </main>
 <script src="{versioned("refresh.js")}" defer></script>

@@ -3,7 +3,12 @@
 (() => {
   const $ = (selector) => document.querySelector(selector);
   const leaves = (tram) => (tram ? tram.leaves : "");
+  // Setting the same text again would make screen readers repeat it.
+  const setText = (element, text) => {
+    if (element.textContent !== text) element.textContent = text;
+  };
   async function refresh() {
+    if (document.hidden) return;
     let data;
     try {
       const res = await fetch("/api/anden", { cache: "no-store" });
@@ -32,19 +37,24 @@
     document.title = headline + " · E1vsE2";
     $("h1.platform").setAttribute("aria-label", headline);
     const big = $(".number");
-    big.textContent = number;
+    setText(big, number);
     big.classList.toggle("number--tie", number.includes(" "));
-    $(".detail").textContent = detail;
+    setText($(".detail"), detail);
     let line = $(".other");
     if (other && !line) {
       line = document.createElement("p");
       line.className = "small other";
       $(".detail").after(line);
     }
-    if (other) line.textContent = other;
+    if (other) setText(line, other);
     else if (line) line.remove();
-    $(".checked").textContent =
-      "Comprobado a las " + (data.checked_at || "") + ". Se actualiza solo.";
+    setText(
+      $(".checked"),
+      "Comprobado a las " + (data.checked_at || "") + ". Se actualiza solo.",
+    );
   }
   setInterval(refresh, 30000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refresh();
+  });
 })();
