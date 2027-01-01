@@ -1,0 +1,50 @@
+// Without JavaScript the <noscript> refresh reloads the page; with it, only the answer is
+// fetched, and a failed fetch keeps the last good screen instead of flashing an error page.
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const leaves = (tram) => (tram ? tram.leaves : "");
+  async function refresh() {
+    let data;
+    try {
+      const res = await fetch("/api/anden", { cache: "no-store" });
+      if (!res.ok) return;
+      data = await res.json();
+    } catch {
+      return;
+    }
+    let number, headline, detail, other = "";
+    if (data.outcome === "platform") {
+      number = String(data.platform);
+      headline = "Empalme " + number;
+      detail = data.first ? data.first.destination + ", sale a las " + leaves(data.first) : "";
+      const otherPlatform = data.platform === 1 ? 2 : 1;
+      const tram = data["empalme_" + otherPlatform];
+      if (tram) other = "El otro: Empalme " + otherPlatform + ", sale a las " + leaves(tram);
+    } else if (data.outcome === "tie") {
+      number = "1 o 2";
+      headline = "Empalme 1 o 2";
+      detail = data.message || "";
+    } else {
+      number = "?";
+      headline = "No lo sé";
+      detail = data.message || "";
+    }
+    document.title = headline + " · E1vsE2";
+    $("h1.platform").setAttribute("aria-label", headline);
+    const big = $(".number");
+    big.textContent = number;
+    big.classList.toggle("number--tie", number.includes(" "));
+    $(".detail").textContent = detail;
+    let line = $(".other");
+    if (other && !line) {
+      line = document.createElement("p");
+      line.className = "small other";
+      $(".detail").after(line);
+    }
+    if (other) line.textContent = other;
+    else if (line) line.remove();
+    $(".checked").textContent =
+      "Comprobado a las " + (data.checked_at || "") + ". Se actualiza solo.";
+  }
+  setInterval(refresh, 30000);
+})();

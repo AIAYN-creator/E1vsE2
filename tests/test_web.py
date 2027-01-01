@@ -323,10 +323,29 @@ def test_a_panel_never_read_has_nothing_stale_to_offer():
 def test_the_page_refreshes_itself_without_a_full_reload():
     body = page(platform_payload())
     assert '<noscript><meta http-equiv="refresh" content="30"></noscript>' in body
-    script = body.split("<script>", 1)[1].split("</script>", 1)[0]
+    assert re.search(r'<script src="/refresh\.js\?v=[0-9a-f]{10}" defer></script>', body)
+    assert re.findall(r"<script[^>]*>(.*?)</script>", body, re.DOTALL) == [""]
+    _, _, script = get(make_app(), "/refresh.js")
     assert 'fetch("/api/anden"' in script
     assert "textContent" in script
     assert "innerHTML" not in script
+
+
+def test_the_refresh_script_is_served_as_javascript():
+    status, headers, body = get(make_app(), "/refresh.js")
+    assert status == "200 OK"
+    assert headers["Content-Type"] == "text/javascript; charset=utf-8"
+    assert headers["X-Content-Type-Options"] == "nosniff"
+    assert "Content-Security-Policy" in headers
+    assert len(body.encode()) == int(headers["Content-Length"])
+
+
+def test_the_content_security_policy_forbids_inline_scripts():
+    _, headers, _ = get(make_app(), "/")
+    policy = dict(d.strip().split(" ", 1) for d in headers["Content-Security-Policy"].split(";"))
+    assert policy["default-src"] == "'self'"
+    assert "'unsafe-inline'" not in policy.get("script-src", policy["default-src"])
+    assert policy["base-uri"] == policy["frame-ancestors"] == "'none'"
 
 
 def test_public_base_url_overrides_forwarded_headers(monkeypatch):
@@ -384,3 +403,4 @@ def test_security_headers_are_on_every_kind_of_response(monkeypatch):
     for status, headers, _ in responses:
         assert headers["X-Content-Type-Options"] == "nosniff", status
         assert headers["Referrer-Policy"] == "no-referrer", status
+        assert "default-src 'self'" in headers["Content-Security-Policy"], status
