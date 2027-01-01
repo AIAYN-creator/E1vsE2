@@ -67,8 +67,75 @@ def versioned(name: str) -> str:
     return f"/{name}?v={digest}"
 
 
-SHARE_TITLE = "Empalme 1 o 2"
-SHARE_TEXT = "De qué andén de Empalme sale el próximo tranvía a Campus, al momento."
+# What the page says, also handed to refresh.js. "messages" replaces the API's own messages,
+# which are in Spanish; an outcome missing from it shows the API's message as it is.
+STRINGS = {
+    "es": {
+        "lang": "es",
+        "locale": "es_ES",
+        "share_text": "De qué andén de Empalme sale el próximo tranvía a Campus, al momento.",
+        "tie": "1 o 2",
+        "unknown": "No lo sé",
+        "other": "El otro: Empalme {platform}, {when}",
+        "leaves_at": "sale a las {leaves}",
+        "leaves_in": "en {minutes} min · {leaves}",
+        "leaves_now": "ahora · {leaves}",
+        "checked": "Comprobado a las {time}. Se actualiza solo.",
+        "messages": {},
+    },
+    "va": {
+        "lang": "ca-valencia",
+        "locale": "ca_ES",
+        "share_text": "De quina andana d'Empalme ix el pròxim tramvia a Campus, al moment.",
+        "tie": "1 o 2",
+        "unknown": "No ho sé",
+        "other": "L'altre: Empalme {platform}, {when}",
+        "leaves_at": "ix a les {leaves}",
+        "leaves_in": "en {minutes} min · {leaves}",
+        "leaves_now": "ara · {leaves}",
+        "checked": "Comprovat a les {time}. S'actualitza sol.",
+        "messages": {
+            "tie": "Ixen quasi alhora d'Empalme 1 i Empalme 2: qualsevol dels dos et val.",
+            "unknown_platform": "El pròxim va a «{destination}» i encara no sé de quina andana ix.",
+            "no_trams": "No veig cap tramvia cap a Campus en la pròxima hora.",
+            "error": "Ara mateix no puc llegir les dades de Metrovalencia.",
+        },
+    },
+    "en": {
+        "lang": "en",
+        "locale": "en_GB",
+        "share_text": "Which Empalme platform the next tram to Campus leaves from, right now.",
+        "tie": "1 or 2",
+        "unknown": "Not sure",
+        "other": "Other: Empalme {platform}, {when}",
+        "leaves_at": "leaves at {leaves}",
+        "leaves_in": "in {minutes} min · {leaves}",
+        "leaves_now": "now · {leaves}",
+        "checked": "Checked at {time}. Updates by itself.",
+        "messages": {
+            "tie": "They leave Empalme 1 and Empalme 2 almost together: either one will do.",
+            "unknown_platform": "The next goes to «{destination}»; its platform isn't known yet.",
+            "no_trams": "No trams to Campus in sight for the next hour.",
+            "error": "Metrovalencia's data can't be read right now.",
+        },
+    },
+}
+LANGUAGES = {"es": "es", "va": "va", "ca": "va", "en": "en"}
+
+
+def pick_language(header: str) -> str:
+    """The page's language for an Accept-Language header: the best one it speaks, or Spanish."""
+    best, best_weight = "es", 0.0
+    for item in header.split(","):
+        tag, _, weight = item.partition(";")
+        language = LANGUAGES.get(tag.strip().lower().split("-")[0])
+        try:
+            q = float(weight.strip().removeprefix("q=")) if weight.strip() else 1.0
+        except ValueError:
+            continue
+        if language and q > best_weight:
+            best, best_weight = language, q
+    return best
 
 
 class Panel:
@@ -183,7 +250,8 @@ class App:
             content_type = "application/json"
         elif path == "/":
             status, payload = self.answer()
-            body = page(payload, base_url(environ)).encode()
+            lang = pick_language(environ.get("HTTP_ACCEPT_LANGUAGE", ""))
+            body = page(payload, base_url(environ), lang).encode()
             content_type = "text/html; charset=utf-8"
         else:
             status, body, content_type = 404, b"No existe.", "text/plain; charset=utf-8"
@@ -194,6 +262,8 @@ class App:
             headers.append(("Cache-Control", CACHE_CONTROL))
         else:
             headers.append(("Cache-Control", "no-store"))
+        if path == "/":
+            headers.append(("Vary", "Accept-Language"))
         headers.extend(SECURITY_HEADERS)
         start_response(f"{status} {reason}", headers)
         return [body]
@@ -218,27 +288,31 @@ def base_url(environ: dict) -> str:
     return f"{scheme}://{host}"
 
 
-def page(payload: dict, base: str = "") -> str:
+def page(payload: dict, base: str = "", lang: str = "es") -> str:
     """The page: the platform as big as the screen allows, and one line of detail."""
+    strings = STRINGS[lang]
     other = ""
     if payload.get("outcome") == Outcome.PLATFORM.value:
         number = str(payload["platform"])
         headline = f"Empalme {number}"
-        detail = describe_first(payload)
-        other = describe_other(payload)
+        detail = describe_first(payload, lang)
+        other = describe_other(payload, lang)
     elif payload.get("outcome") == Outcome.TIE.value:
-        number = "1 o 2"
-        headline = "Empalme 1 o 2"
-        detail = payload.get("message", "")
+        number = strings["tie"]
+        headline = f"Empalme {number}"
+        detail = describe_message(payload, lang)
     else:
         number = "?"
-        headline = "No lo sé"
-        detail = payload.get("message", "")
-    checked = payload.get("checked_at", "")
+        headline = strings["unknown"]
+        detail = describe_message(payload, lang)
+    checked = strings["checked"].format(time=payload.get("checked_at", ""))
+    share_title = html.escape(f"Empalme {strings['tie']}")
+    share_text = html.escape(strings["share_text"])
+    i18n = html.escape(json.dumps(strings, ensure_ascii=False))
     other_line = f'  <p class="small other">{html.escape(other)}</p>\n' if other else ""
     number_class = "number number--tie" if " " in number else "number"
     return f"""<!doctype html>
-<html lang="es">
+<html lang="{strings["lang"]}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -247,20 +321,20 @@ def page(payload: dict, base: str = "") -> str:
 <meta name="theme-color" content="#000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)">
 <title>{html.escape(headline)} · E1vsE2</title>
-<meta name="description" content="{SHARE_TEXT}">
+<meta name="description" content="{share_text}">
 <link rel="icon" href="{versioned("favicon.ico")}" sizes="48x48">
 <link rel="icon" href="{versioned("favicon.svg")}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{versioned("apple-touch-icon.png")}">
 <link rel="manifest" href="{versioned("manifest.webmanifest")}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{SHARE_TITLE}">
-<meta property="og:description" content="{SHARE_TEXT}">
+<meta property="og:title" content="{share_title}">
+<meta property="og:description" content="{share_text}">
 <meta property="og:url" content="{html.escape(base)}/">
 <meta property="og:image" content="{html.escape(base)}{versioned("share.png")}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="EMPALME 1 o 2">
-<meta property="og:locale" content="es_ES">
+<meta property="og:locale" content="{strings["locale"]}">
 <meta name="twitter:card" content="summary_large_image">
 <style>
   :root {{ --bg: #000; --fg: #fff; }}
@@ -277,13 +351,12 @@ def page(payload: dict, base: str = "") -> str:
 </style>
 </head>
 <body>
-<main aria-live="polite">
+<main aria-live="polite" data-i18n="{i18n}">
   <h1 class="platform" aria-label="{html.escape(headline)}">
     <span class="word">Empalme</span><span class="{number_class}">{html.escape(number)}</span>
   </h1>
   <p class="detail">{html.escape(detail)}</p>
-{other_line}  <p class="small checked" aria-live="off">\
-Comprobado a las {html.escape(checked)}. Se actualiza solo.</p>
+{other_line}  <p class="small checked" aria-live="off">{html.escape(checked)}</p>
 </main>
 <script src="{versioned("refresh.js")}" defer></script>
 </body>
@@ -291,26 +364,35 @@ Comprobado a las {html.escape(checked)}. Se actualiza solo.</p>
 """
 
 
-def describe_when(tram: dict) -> str:
+def describe_when(tram: dict, lang: str = "es") -> str:
     """How long until it leaves, and the time. Minutes round down: better early than late.
 
     refresh.js words it the same way.
     """
+    strings = STRINGS[lang]
     if tram.get("minutes") is None:
-        return f"sale a las {tram['leaves']}"
+        return strings["leaves_at"].format(leaves=tram["leaves"])
     minutes = math.floor(tram["minutes"])
-    wait = f"en {minutes} min" if minutes > 0 else "ahora"
-    return f"{wait} · {tram['leaves']}"
+    text = strings["leaves_in"] if minutes > 0 else strings["leaves_now"]
+    return text.format(minutes=minutes, leaves=tram["leaves"])
 
 
-def describe_first(payload: dict) -> str:
+def describe_message(payload: dict, lang: str = "es") -> str:
+    """Why there is no single platform to name, in the page's language."""
+    text = STRINGS[lang]["messages"].get(payload.get("outcome"))
+    if text is None:
+        return payload.get("message", "")
+    return text.format(destination=(payload.get("first") or {}).get("destination", ""))
+
+
+def describe_first(payload: dict, lang: str = "es") -> str:
     first = payload.get("first") or {}
     if not first:
         return ""
-    return f"{first['destination']}, {describe_when(first)}"
+    return f"{first['destination']}, {describe_when(first, lang)}"
 
 
-def describe_other(payload: dict) -> str:
+def describe_other(payload: dict, lang: str = "es") -> str:
     """The tram from the platform that was not chosen, for whoever would rather wait for it."""
     if payload.get("outcome") != Outcome.PLATFORM.value:
         return ""
@@ -318,7 +400,8 @@ def describe_other(payload: dict) -> str:
     other = payload.get(f"empalme_{other_platform}") or {}
     if not other:
         return ""
-    return f"El otro: Empalme {other_platform}, {describe_when(other)}"
+    when = describe_when(other, lang)
+    return STRINGS[lang]["other"].format(platform=other_platform, when=when)
 
 
 app = App()
