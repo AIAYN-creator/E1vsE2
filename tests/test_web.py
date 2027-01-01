@@ -1,3 +1,4 @@
+import html
 import json
 import os
 import re
@@ -12,6 +13,7 @@ from e1vse2.web import (
     BUNDLED_TIMETABLE,
     PANEL_TTL,
     STALE_TTL,
+    STRINGS,
     App,
     Panel,
     base_url,
@@ -19,6 +21,7 @@ from e1vse2.web import (
     describe_other,
     load_timetable,
     page,
+    pick_language,
 )
 
 NOW = datetime(2026, 12, 17, 8, 0)
@@ -249,7 +252,7 @@ def test_a_tie_shows_both_platforms():
     assert '<span class="number number--tie">1 o 2</span>' in body
     assert "<title>Empalme 1 o 2 · E1vsE2</title>" in body
     assert "cualquiera de los dos te vale" in body
-    assert "No lo sé" not in body
+    assert "No lo sé" not in re.sub(r' data-i18n="[^"]*"', "", body)
     assert ">?</span" not in body
 
 
@@ -311,6 +314,62 @@ def test_the_wait_is_shown_next_to_the_time(minutes, when):
     payload = platform_payload(empalme_1=tram) | {"first": tram}
     assert describe_first(payload) == f"Mas del Rosari, {when}"
     assert describe_other(payload) == f"El otro: Empalme 1, {when}"
+
+
+@pytest.mark.parametrize(
+    ("header", "lang"),
+    [
+        ("va", "va"),
+        ("ca-ES", "va"),
+        ("ca-ES-valencia,es;q=0.8", "va"),
+        ("en-GB", "en"),
+        ("es-ES", "es"),
+        ("fr", "es"),
+        ("", "es"),
+        ("*", "es"),
+        ("fr,en;q=0.5", "en"),
+        ("es;q=0.5, en;q=0.9", "en"),
+        ("en;q=0", "es"),
+        ("en;q=oops, ca;q=0.3", "va"),
+    ],
+)
+def test_the_language_is_the_best_one_the_browser_asks_for(header, lang):
+    assert pick_language(header) == lang
+
+
+def test_the_page_speaks_the_language_of_the_browser():
+    expected = {
+        "es-ES": ('lang="es"', "en 4 min · 08:04", "El otro: Empalme 1,", "Comprobado a las 08:0"),
+        "ca-ES": ('lang="ca-valencia"', "en 4 min · 08:04", "L'altre: Empalme 1,", "Comprovat a"),
+        "en-GB": ('lang="en"', "in 4 min · 08:04", "Other: Empalme 1,", "Checked at 08:00:00"),
+    }
+    for header, texts in expected.items():
+        _, headers, body = get(make_app(), "/", HTTP_ACCEPT_LANGUAGE=header)
+        assert headers["Vary"] == "Accept-Language"
+        for text in texts:
+            assert text in html.unescape(body), header
+
+
+def test_messages_are_translated_and_escaped():
+    first = {"destination": "<b>Nova</b>", "leaves": "08:04"}
+    doubt = {"outcome": "unknown_platform", "message": "No lo sé: el próximo va...", "first": first}
+    for lang, title in [("va", "No ho sé"), ("en", "Not sure")]:
+        body = page(doubt, lang=lang)
+        assert f"<title>{title} · E1vsE2</title>" in body
+        assert "«&lt;b&gt;Nova&lt;/b&gt;»" in body
+        assert "No lo sé" not in body
+    tie = page({"outcome": "tie", "message": "Salen casi a la vez"}, lang="en")
+    assert '<span class="number number--tie">1 or 2</span>' in tie
+    assert "Salen" not in tie
+
+
+def test_the_script_gets_its_texts_from_the_page():
+    for lang, strings in STRINGS.items():
+        data = re.search(r'data-i18n="([^"]*)"', page(platform_payload(), lang=lang)).group(1)
+        assert json.loads(html.unescape(data)) == strings
+        assert strings.keys() == STRINGS["es"].keys()
+    _, _, script = get(make_app(), "/refresh.js")
+    assert "dataset.i18n" in script
 
 
 def test_the_timetable_is_parsed_once_until_the_file_changes(tmp_path, monkeypatch):
@@ -384,7 +443,7 @@ def test_the_script_rests_while_hidden_and_refreshes_on_return():
 
 def test_new_answers_are_announced_politely_but_not_every_check():
     body = page(platform_payload())
-    assert '<main aria-live="polite">' in body
+    assert '<main aria-live="polite"' in body
     assert '<p class="small checked" aria-live="off">' in body
 
 

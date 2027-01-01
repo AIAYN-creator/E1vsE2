@@ -2,11 +2,17 @@
 // fetched, and a failed fetch keeps the last good screen instead of flashing an error page.
 (() => {
   const $ = (selector) => document.querySelector(selector);
-  // The same wording as describe_when in web.py.
+  // The page's STRINGS from web.py, and the same wording as its describe_* functions.
+  const strings = JSON.parse($("main").dataset.i18n);
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
   const when = (tram) => {
-    if (typeof tram.minutes !== "number") return "sale a las " + tram.leaves;
+    if (typeof tram.minutes !== "number") return fill(strings.leaves_at, tram);
     const minutes = Math.floor(tram.minutes);
-    return (minutes > 0 ? "en " + minutes + " min" : "ahora") + " · " + tram.leaves;
+    return fill(minutes > 0 ? strings.leaves_in : strings.leaves_now, { ...tram, minutes });
+  };
+  const message = (data) => {
+    const text = strings.messages[data.outcome];
+    return text ? fill(text, data.first || {}) : data.message || "";
   };
   // Setting the same text again would make screen readers repeat it.
   const setText = (element, text) => {
@@ -29,15 +35,15 @@
       detail = data.first ? data.first.destination + ", " + when(data.first) : "";
       const otherPlatform = data.platform === 1 ? 2 : 1;
       const tram = data["empalme_" + otherPlatform];
-      if (tram) other = "El otro: Empalme " + otherPlatform + ", " + when(tram);
+      if (tram) other = fill(strings.other, { platform: otherPlatform, when: when(tram) });
     } else if (data.outcome === "tie") {
-      number = "1 o 2";
-      headline = "Empalme 1 o 2";
-      detail = data.message || "";
+      number = strings.tie;
+      headline = "Empalme " + number;
+      detail = message(data);
     } else {
       number = "?";
-      headline = "No lo sé";
-      detail = data.message || "";
+      headline = strings.unknown;
+      detail = message(data);
     }
     document.title = headline + " · E1vsE2";
     $("h1.platform").setAttribute("aria-label", headline);
@@ -53,10 +59,7 @@
     }
     if (other) setText(line, other);
     else if (line) line.remove();
-    setText(
-      $(".checked"),
-      "Comprobado a las " + (data.checked_at || "") + ". Se actualiza solo.",
-    );
+    setText($(".checked"), fill(strings.checked, { time: data.checked_at || "" }));
   }
   setInterval(refresh, 30000);
   document.addEventListener("visibilitychange", () => {
