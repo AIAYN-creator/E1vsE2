@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import math
 import os
 import tempfile
 import time
@@ -288,11 +289,23 @@ Comprobado a las {html.escape(checked)}. Se actualiza solo.</p>
 """
 
 
+def describe_when(tram: dict) -> str:
+    """How long until it leaves, and the time. Minutes round down: better early than late.
+
+    refresh.js words it the same way.
+    """
+    if tram.get("minutes") is None:
+        return f"sale a las {tram['leaves']}"
+    minutes = math.floor(tram["minutes"])
+    wait = f"en {minutes} min" if minutes > 0 else "ahora"
+    return f"{wait} · {tram['leaves']}"
+
+
 def describe_first(payload: dict) -> str:
     first = payload.get("first") or {}
     if not first:
         return ""
-    return f"{first['destination']}, sale a las {first['leaves']}"
+    return f"{first['destination']}, {describe_when(first)}"
 
 
 def describe_other(payload: dict) -> str:
@@ -303,7 +316,7 @@ def describe_other(payload: dict) -> str:
     other = payload.get(f"empalme_{other_platform}") or {}
     if not other:
         return ""
-    return f"El otro: Empalme {other_platform}, sale a las {other['leaves']}"
+    return f"El otro: Empalme {other_platform}, {describe_when(other)}"
 
 
 app = App()

@@ -15,6 +15,7 @@ from e1vse2.web import (
     App,
     Panel,
     base_url,
+    describe_first,
     describe_other,
     load_timetable,
     page,
@@ -72,7 +73,7 @@ def test_the_page_shows_the_platform_big():
     assert headers["Content-Type"].startswith("text/html")
     assert '<span class="word">Empalme</span><span class="number">2</span>' in body
     assert "<title>Empalme 2 · E1vsE2</title>" in body
-    assert "Ll. Llarga - Terramelar, sale a las 08:04" in body
+    assert "Ll. Llarga - Terramelar, en 4 min · 08:04" in body
 
 
 def test_answers_can_be_cached_for_twenty_seconds():
@@ -276,6 +277,26 @@ def test_the_other_platform_is_left_out_when_nothing_leaves_from_it():
     assert describe_other(payload) == ""
     assert 'class="small other"' not in page(payload)
     assert describe_other({"outcome": "tie", "empalme_1": {"leaves": "08:04"}}) == ""
+
+
+@pytest.mark.parametrize(
+    ("minutes", "when"),
+    [
+        ({"minutes": 4.0}, "en 4 min · 08:04"),
+        ({"minutes": 4.9}, "en 4 min · 08:04"),
+        ({"minutes": 1}, "en 1 min · 08:04"),
+        ({"minutes": 0.5}, "ahora · 08:04"),
+        ({"minutes": 0}, "ahora · 08:04"),
+        ({"minutes": -0.5}, "ahora · 08:04"),
+        ({"minutes": None}, "sale a las 08:04"),
+        ({}, "sale a las 08:04"),
+    ],
+)
+def test_the_wait_is_shown_next_to_the_time(minutes, when):
+    tram = {"destination": "Mas del Rosari", "leaves": "08:04"} | minutes
+    payload = platform_payload(empalme_1=tram) | {"first": tram}
+    assert describe_first(payload) == f"Mas del Rosari, {when}"
+    assert describe_other(payload) == f"El otro: Empalme 1, {when}"
 
 
 def test_the_timetable_is_parsed_once_until_the_file_changes(tmp_path, monkeypatch):
