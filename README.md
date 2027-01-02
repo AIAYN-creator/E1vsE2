@@ -42,6 +42,8 @@ A las **13:37**, el luminoso de Empalme no anunciaba ningún tranvía a Vicent A
 |---|---|
 | ![Panel de próximos trenes en Empalme a las 13:37, con Fira Valencia y Mas del Rosari y sin Vicent Andrés Estellés](docs/assets/empalme-panel.jpg) | ![Captura de E1vsE2 que marca Empalme 1 para Vicent Andrés Estellés, con salida a las 13:38](docs/assets/e1vse2-1338.png) |
 
+No es un caso aislado: del **22 de diciembre al 1 de enero**, el panel de Empalme omitió el **62 %** de los tranvías de Empalme 1 (**606 de 970**), frente a solo **1 de 303** antes de la avería.
+
 ## Cómo lo resuelve
 
 Compara cuándo sale de Empalme el próximo tranvía de cada andén y te dice el primero al que llegas a tiempo:
