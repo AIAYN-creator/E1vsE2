@@ -23,7 +23,9 @@ import tempfile
 import time
 from collections.abc import Callable
 from datetime import datetime
+from http.cookies import CookieError, SimpleCookie
 from pathlib import Path
+from urllib.parse import parse_qs
 from wsgiref.simple_server import make_server
 
 from e1vse2 import gtfs, metro
@@ -37,6 +39,8 @@ from e1vse2.rule import Outcome, decide
 PANEL_TTL = 20.0
 STALE_TTL = 120.0
 CACHE_CONTROL = "public, max-age=0, s-maxage=20, stale-while-revalidate=10"
+LANGUAGE_COOKIE = "lang"
+LANGUAGE_COOKIE_AGE = 365 * 24 * 60 * 60
 BUNDLED_TIMETABLE = Path(__file__).resolve().parent / "data" / "lloma-llarga.json"
 STATIC = Path(__file__).resolve().parent / "static"
 STATIC_TYPES = {
@@ -83,6 +87,7 @@ STRINGS = {
         "leaves_in": "en {minutes} min · {leaves}",
         "leaves_now": "ahora · {leaves}",
         "checked": "Comprobado a las {time}. Se actualiza solo.",
+        "language": "Idioma",
         "messages": {},
     },
     "va": {
@@ -96,6 +101,7 @@ STRINGS = {
         "leaves_in": "en {minutes} min · {leaves}",
         "leaves_now": "ara · {leaves}",
         "checked": "Comprovat a les {time}. S'actualitza sol.",
+        "language": "Idioma",
         "messages": {
             "tie": "Ixen quasi alhora d'Empalme 1 i Empalme 2: qualsevol dels dos et val.",
             "unknown_platform": "El pròxim va a «{destination}» i encara no sé de quina andana ix.",
@@ -114,6 +120,7 @@ STRINGS = {
         "leaves_in": "in {minutes} min · {leaves}",
         "leaves_now": "now · {leaves}",
         "checked": "Checked at {time}. Updates by itself.",
+        "language": "Language",
         "messages": {
             "tie": "They leave Empalme 1 and Empalme 2 almost together: either one will do.",
             "unknown_platform": "The next goes to «{destination}»; its platform isn't known yet.",
@@ -138,6 +145,24 @@ def pick_language(header: str) -> str:
         if language and q > best_weight:
             best, best_weight = language, q
     return best
+
+
+def chosen_language(environ: dict) -> tuple[str, bool]:
+    """The page's language for a request, and whether the visitor just picked it with ?lang=.
+
+    What they picked wins (?lang=, then the cookie that remembers it), then what the browser
+    asks for. Unknown values and unreadable cookies are ignored, never an error.
+    """
+    for value in parse_qs(environ.get("QUERY_STRING", "")).get(LANGUAGE_COOKIE, []):
+        if value.lower() in STRINGS:
+            return value.lower(), True
+    try:
+        remembered = SimpleCookie(environ.get("HTTP_COOKIE", ""))
+    except CookieError:
+        remembered = SimpleCookie()
+    if LANGUAGE_COOKIE in remembered and remembered[LANGUAGE_COOKIE].value.lower() in STRINGS:
+        return remembered[LANGUAGE_COOKIE].value.lower(), False
+    return pick_language(environ.get("HTTP_ACCEPT_LANGUAGE", "")), False
 
 
 class Panel:
@@ -246,6 +271,7 @@ class App:
             ]
             start_response("200 OK", headers)
             return [body]
+        picked = False
         if path == "/health":
             status, body, content_type = 200, b'{"status": "ok"}', "application/json"
         elif path == "/qr":
@@ -256,7 +282,7 @@ class App:
             content_type = "application/json"
         elif path == "/":
             status, payload = self.answer()
-            lang = pick_language(environ.get("HTTP_ACCEPT_LANGUAGE", ""))
+            lang, picked = chosen_language(environ)
             body = page(payload, base_url(environ), lang).encode()
             content_type = "text/html; charset=utf-8"
         else:
@@ -269,12 +295,19 @@ class App:
             503: "Service Unavailable",
         }[status]
         headers = [("Content-Type", content_type), ("Content-Length", str(len(body)))]
-        if status == 200 and path != "/health":
+        if picked:
+            # A response that sets a cookie must never sit in a shared cache for someone else.
+            headers.append(("Cache-Control", "private, no-store"))
+            cookie = (
+                f"{LANGUAGE_COOKIE}={lang}; Path=/; Max-Age={LANGUAGE_COOKIE_AGE}; SameSite=Lax"
+            )
+            headers.append(("Set-Cookie", cookie))
+        elif status == 200 and path != "/health":
             headers.append(("Cache-Control", CACHE_CONTROL))
         else:
             headers.append(("Cache-Control", "no-store"))
         if path == "/":
-            headers.append(("Vary", "Accept-Language"))
+            headers.append(("Vary", "Accept-Language, Cookie"))
         if path == "/qr":
             headers.append(("Location", "/"))
         headers.extend(SECURITY_HEADERS)
@@ -324,6 +357,11 @@ def page(payload: dict, base: str = "", lang: str = "es") -> str:
     i18n = html.escape(json.dumps(strings, ensure_ascii=False))
     other_line = f'  <p class="small other">{html.escape(other)}</p>\n' if other else ""
     number_class = "number number--tie" if " " in number else "number"
+    current = ' class="active" aria-current="true"'
+    links = " · ".join(
+        f'<a href="/?lang={code}"{current if code == lang else ""}>{code.upper()}</a>'
+        for code in STRINGS
+    )
     return f"""<!doctype html>
 <html lang="{strings["lang"]}">
 <head>
@@ -361,6 +399,10 @@ def page(payload: dict, base: str = "", lang: str = "es") -> str:
   .number--tie {{ font-size: min(24vw, 9rem); white-space: nowrap; }}
   p {{ margin: .5rem 1.5rem; }}
   .small {{ opacity: .6; font-size: .9rem; }}
+  .langs {{ font-size: .75rem; }}
+  .langs a {{ color: inherit; text-decoration: none; opacity: .45; padding: .5rem .25rem; }}
+  .langs a:hover, .langs a:focus-visible, .langs a.active {{ opacity: .9; }}
+  .langs a.active {{ font-weight: 700; }}
 </style>
 </head>
 <body>
@@ -370,6 +412,7 @@ def page(payload: dict, base: str = "", lang: str = "es") -> str:
   </h1>
   <p class="detail">{html.escape(detail)}</p>
 {other_line}  <p class="small checked" aria-live="off">{html.escape(checked)}</p>
+  <nav class="langs" aria-label="{html.escape(strings["language"])}">{links}</nav>
 </main>
 <script src="{versioned("refresh.js")}" defer></script>
 </body>

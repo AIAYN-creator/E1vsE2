@@ -363,9 +363,73 @@ def test_the_page_speaks_the_language_of_the_browser():
     }
     for header, texts in expected.items():
         _, headers, body = get(make_app(), "/", HTTP_ACCEPT_LANGUAGE=header)
-        assert headers["Vary"] == "Accept-Language"
+        assert headers["Vary"] == "Accept-Language, Cookie"
+        assert "Set-Cookie" not in headers
+        assert "s-maxage=20" in headers["Cache-Control"]
         for text in texts:
             assert text in html.unescape(body), header
+
+
+def test_choosing_a_language_beats_the_browser_and_is_remembered():
+    _, headers, body = get(
+        make_app(), "/", QUERY_STRING="lang=va", HTTP_ACCEPT_LANGUAGE="en-GB", HTTP_COOKIE="lang=es"
+    )
+    assert 'lang="ca-valencia"' in body
+    assert "L'altre: Empalme 1," in html.unescape(body)
+    assert headers["Set-Cookie"] == "lang=va; Path=/; Max-Age=31536000; SameSite=Lax"
+    assert headers["Cache-Control"] == "private, no-store"
+    assert headers["Vary"] == "Accept-Language, Cookie"
+
+
+def test_the_choice_is_case_insensitive():
+    _, headers, body = get(make_app(), "/", QUERY_STRING="lang=EN")
+    assert 'lang="en"' in body
+    assert headers["Set-Cookie"].startswith("lang=en;")
+
+
+def test_an_unknown_language_is_ignored():
+    for extra in [{}, {"HTTP_COOKIE": "lang=en"}, {"HTTP_ACCEPT_LANGUAGE": "en-GB"}]:
+        _, headers, body = get(make_app(), "/", QUERY_STRING="lang=fr", **extra)
+        expected = "en" if extra else "es"
+        assert f'<html lang="{expected}">' in body, extra
+        assert "Set-Cookie" not in headers
+        assert "s-maxage=20" in headers["Cache-Control"]
+
+
+def test_the_remembered_language_beats_the_browser_without_setting_the_cookie_again():
+    _, headers, body = get(make_app(), "/", HTTP_COOKIE="a=b; lang=en", HTTP_ACCEPT_LANGUAGE="es")
+    assert '<html lang="en">' in body
+    assert "Checked at 08:00:00" in body
+    assert "Set-Cookie" not in headers
+    assert headers["Vary"] == "Accept-Language, Cookie"
+
+
+@pytest.mark.parametrize(
+    "cookie", ["lang", "lang=", "lang=fr", "=;;==", 'lang="en', "lang=en\x00", "\x00\xff"]
+)
+def test_a_cookie_it_cannot_use_falls_back_to_the_browser(cookie):
+    _, headers, body = get(make_app(), "/", HTTP_COOKIE=cookie, HTTP_ACCEPT_LANGUAGE="ca")
+    assert '<html lang="ca-valencia">' in body
+    assert "Set-Cookie" not in headers
+
+
+def test_the_page_offers_the_three_languages_quietly():
+    for lang, label in [("es", "Idioma"), ("va", "Idioma"), ("en", "Language")]:
+        body = page(platform_payload(), lang=lang)
+        nav = re.search(r'<nav class="langs" aria-label="([^"]*)">(.*?)</nav>', body)
+        assert nav.group(1) == label
+        links = re.findall(r'<a href="(/\?lang=\w+)"([^>]*)>(\w+)</a>', nav.group(2))
+        assert [(href, text) for href, _, text in links] == [
+            ("/?lang=es", "ES"),
+            ("/?lang=va", "VA"),
+            ("/?lang=en", "EN"),
+        ]
+        current = [text for _, attributes, text in links if 'aria-current="true"' in attributes]
+        assert current == [lang.upper()]
+        assert nav.group(2).count(" · ") == 2
+        assert nav.group(2).count('class="active"') == 1
+    assert body.index('class="small checked"') < body.index('<nav class="langs"')
+    assert re.findall(r"<script[^>]*>(.*?)</script>", body, re.DOTALL) == [""]
 
 
 def test_messages_are_translated_and_escaped():
