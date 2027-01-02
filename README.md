@@ -48,8 +48,8 @@ No es un caso aislado: del **22 de diciembre al 1 de enero**, el panel de Empalm
 
 Compara cuándo sale de Empalme el próximo tranvía de cada andén y te dice el primero al que llegas a tiempo:
 
-- **Empalme 1**, con los paneles de «próximos trenes» de Metrovalencia, en tiempo real.
-- **Empalme 2**, con el horario oficial de la lanzadera, que empieza su recorrido en Empalme y casi siempre sale a su hora.
+- **Empalme 1**, con el panel en tiempo real de **La Granja** (la parada siguiente), restando el tiempo de viaje: el de Empalme falla a menudo y solo se usa como respaldo.
+- **Empalme 2**, con el horario oficial de la lanzadera —aquí sí es fiable porque **empieza** su recorrido en Empalme y no arrastra retrasos previos— cruzado con lo que aparece en el panel al volver. Comprobado en más de 500 viajes grabados: ~91 % sale casi a su hora.
 - Ante la duda, no apuesta: dice «no lo sé» o «cualquiera te vale».
 
 Los detalles, en [Cómo funciona](docs/es/how-it-works.md).

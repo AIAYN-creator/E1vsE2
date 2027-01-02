@@ -48,8 +48,8 @@ No és un cas aïllat: del **22 de desembre a l'1 de gener**, el panell d'Empalm
 
 Compara quan ix d'Empalme el pròxim tramvia de cada andana i et diu el primer a què arribes a temps:
 
-- **Empalme 1**, amb els panells de «pròxims trens» de Metrovalencia, en temps real.
-- **Empalme 2**, amb l'horari oficial de la llançadora, que comença el recorregut a Empalme i quasi sempre ix a la seua hora.
+- **Empalme 1**, amb el panell en temps real de **La Granja** (la parada següent), restant el temps de viatge: el d'Empalme falla sovint i només s'usa com a respatler.
+- **Empalme 2**, amb l'horari oficial de la llançadora —ací sí que és fiable perquè **comença** el recorregut a Empalme i no arrossega retards previs— creuat amb el que apareix al panell quan torna. Comprovat en més de 500 viatges gravats: ~91 % ix quasi a la seua hora.
 - Davant del dubte, no aposta: diu «no ho sé» o «qualsevol et val».
 
 Els detalls, a [Com funciona](docs/va/how-it-works.md).
