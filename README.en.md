@@ -42,6 +42,8 @@ At **13:37**, the display board at Empalme did not list any tram to Vicent Andr�
 |---|---|
 | ![Empalme next-trains display at 13:37, listing Fira Valencia and Mas del Rosari but not Vicent Andrés Estellés](docs/assets/empalme-panel.jpg) | ![E1vsE2 screenshot showing Empalme 1 for Vicent Andrés Estellés, departing at 13:38](docs/assets/e1vse2-1338.png) |
 
+This isn't a one-off: from **22 December to 1 January**, Empalme's display missed **62%** of Empalme 1 trams (**606 of 970**), up from just **1 of 303** before the fault.
+
 ## How it works
 
 It compares when the next tram leaves Empalme from each platform and tells you the first one you can still catch:

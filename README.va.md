@@ -42,6 +42,8 @@ A les **13:37**, el lluminós d'Empalme no anunciava cap tramvia a Vicent André
 |---|---|
 | ![Panell de pròxims trens a Empalme a les 13:37, amb Fira Valencia i Mas del Rosari i sense Vicent Andrés Estellés](docs/assets/empalme-panel.jpg) | ![Captura d'E1vsE2 que marca Empalme 1 per a Vicent Andrés Estellés, amb eixida a les 13:38](docs/assets/e1vse2-1338.png) |
 
+No és un cas aïllat: del **22 de desembre a l'1 de gener**, el panell d'Empalme va ometre el **62 %** dels tramvies d'Empalme 1 (**606 de 970**), enfront de només **1 de 303** abans de l'avaria.
+
 ## Com ho resol
 
 Compara quan ix d'Empalme el pròxim tramvia de cada andana i et diu el primer a què arribes a temps:
