@@ -48,8 +48,8 @@ This isn't a one-off: from **22 December to 1 January**, Empalme's display misse
 
 It compares when the next tram leaves Empalme from each platform and tells you the first one you can still catch:
 
-- **Empalme 1**, from Metrovalencia's live "next trains" panels.
-- **Empalme 2**, from the official shuttle timetable: the shuttle starts its run at Empalme, so it nearly always leaves on time.
+- **Empalme 1**, from the live panel at **La Granja** (the next stop up), less the travel time: Empalme's own panel often fails and is only used as a fallback.
+- **Empalme 2**, from the official shuttle timetable — reliable here because it **starts** its run at Empalme and carries no delay from earlier stops — cross-checked against what appears on the panel on its way back. Checked across 500+ recorded runs: ~91% leave close to schedule.
 - When in doubt, it doesn't guess: it says "I don't know" or "either will do".
 
 The details are in [How it works](docs/en/how-it-works.md).
